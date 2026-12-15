@@ -1,84 +1,90 @@
-# ooChat (Open Source Edition v3.2)
+# ooChat
 
-一款高颜值液态玻璃风格的全栈即时通讯、社区动态、个人云盘、秒开 PDF 阅读器与多步自主 AI Agent 协同平台。支持一键部署到个人电脑，**单端口前后端一体运行、自动检测空闲端口、自动弹出浏览器**。
+<p align="center">
+  <strong>新一代液态玻璃全栈社交、实时通信与 AI 协同平台</strong><br/>
+  <strong>A Next-Gen Liquid-Glass Full-Stack Social, Real-Time Communication & AI Collaboration Platform</strong>
+</p>
 
-## ✨ 核心特性
-
-- **液态玻璃全端交互体验**：实时 WebGL 液态折射材质、浅色/深色主题、多端（桌面 / iOS / Android）全屏适配、动作级全局返回栈。
-- **全功能即时通讯**：私聊 / 群聊、实时 Socket.IO 推送、长按表情包收藏、选图即时预览与 8 向自由拖拽裁剪、长按文件多选转发二级页、语音消息、消息撤回/引用/拍一拍。
-- **多步自主 AI Agent（oo 飞船）**：支持 OpenAI / 豆包（火山方舟）/ DeepSeek 等任意 OpenAI 兼容模型；内置聊天记录检索、网盘搜索、文档摘要、自动排版生成精美 PDF 报告、批量打包 ZIP 存入网盘、豆包同款长按语音输入与快速转文字。
-- **专业秒开 PDF 阅读器**：基于 PyMuPDF 的后端按页毫秒级渲染 + 本地 PDF.js 兜底，支持通透亮色纸感舞台、左侧快捷预览栏（缩略图 / 书签目录 / 全文关键词搜索）、顶栏无框缩放与移动端双指捏合缩放。
-- **小红书式瀑布流社区 & 个人网盘**：图文/视频/PDF/Office 笔记发布（支持图片裁剪与文档自动封面）、点赞评论转发、个人目录式网盘与文件秒传。
+<p align="center">
+  <a href="#简体中文">简体中文</a> · <a href="#english">English</a>
+</p>
 
 ---
 
-## 🚀 一键快速部署（开箱即用）
+## 简体中文
 
-### 环境要求
-- **Node.js** `>= 18`（推荐 20 / 22 / 24）
-- **Python 3**（可选，安装 `pymupdf` 与 `reportlab` 可开启后端毫秒级 PDF 渲染与 AI 生成 PDF 报告）：
-  ```bash
-  pip3 install pymupdf reportlab
-  ```
+**ooChat** 是一款前后端一体、开箱即用的开源全栈通讯与协同软件。融合现代液态玻璃（Liquid Glass）视觉与全端适配，集成了即时通讯、音视频会议、远程桌面操控、瀑布流社区、个人云盘、邮箱与全局 AI 助理等完整能力，单条命令即可在本机自动分配端口并弹出浏览器运行。
 
-### 启动方式（任选其一）
+### ✨ 核心功能一览
 
-#### 方式 1：命令行一键启动（推荐）
+- **私聊 & 群聊**：实时消息推送、已读回执、消息撤回/引用/转发、语音消息转文字、表情包长按收藏、选图 8 向自由裁剪、拍一拍与互动宠物精灵。
+- **视频会议 & 音视频通话**：支持 1v1 与多人高清音视频通话、在线直播间及实时连麦互动。
+- **跨设备远程操控**：基于 WebRTC 实现低延迟跨端屏幕查看与远程控制。
+- **小红书（发现动态）**：双列瀑布流图文/视频/文档社区、闲置好物交易、点赞评论、多端转发与原生沉浸浏览。
+- **集成邮箱（ooMail）**：内置邮箱客户端与消息提醒，支持对接自建邮件服务免密收发信。
+- **全局 AI 助理（oo 飞船 Agent）**：全局悬浮入口、上下文感知、长按语音输入与高精度转文字、多步自主工具调用（如总结聊天记录生成 PDF、批量打包文件存入网盘等）。
+- **个人云盘 & 在线文档**：目录式个人网盘、分片秒传、全屏双指缩放 PDF/Office 在线预览与高速下载。
+- **小程序 & 液态玻璃多端体验**：内置自定义小程序商店、实时 WebGL 液态玻璃折射、浅色/深色主题，深度适配桌面端、iOS 与 Android。
+
+### 🚀 一键本地部署
+
+环境要求：**Node.js >= 18**（可选 Python 3 + `pymupdf` / `reportlab` 用于高性能 PDF 渲染与 AI 报告生成）。
+
 ```bash
-git clone <你的仓库地址>
-cd ooChat-opensource
+git clone https://github.com/weihdong/oochat.git
+cd oochat
 npm start
 ```
 
-#### 方式 2：双击启动
-- **macOS**：双击根目录的 `start.command`
-- **Windows**：双击根目录的 `start.bat`
+> 也可直接双击根目录的 `start.command`（macOS）或 `start.bat`（Windows）。  
+> 启动器将自动安装依赖、构建前端、自动寻找空闲端口（默认 `3000`，被占自动顺延）并**自动弹出浏览器打开**。
 
-> 启动器将自动完成：生成 `.env` → 安装前后端依赖 → 构建前端 → 自动查找空闲端口（默认 `3000`，若被占用自动顺延至 `3001`、`3002`…）→ 终端打印本机与同 Wi-Fi 手机访问地址 → **自动弹出默认浏览器打开！**
+### ⚙️ 可选环境变量（`.env`）
 
----
+零配置即可完整体验核心聊天、群聊、发现动态、网盘与文档预览。如需开启 AI 助理、语音转文字、音视频通话、邮件通知或地图定位，编辑自动生成的 `.env`（模板见 `.env.example`）：
 
-## ⚙️ 可选配置（`.env`）
-
-项目**零配置即可完整运行**聊天、群聊、小红书动态、个人网盘、PDF 阅读器与图片裁剪。  
-如需解锁 AI Agent、百度语音转文字、邮件通知、音视频通话等扩展能力，请编辑根目录 `.env`（由 `.env.example` 自动复制生成）：
-
-| 环境变量 | 用途说明 | 是否必填 |
-| :--- | :--- | :--- |
-| `PORT` | 首选服务端口（默认 `3000`，被占自动换空闲端口） | 选填 |
-| `LLM_API_URL` / `LLM_API_KEY` / `LLM_MODEL_ID` | oo 飞船 AI Agent 大模型接口（兼容 OpenAI / 火山方舟 / DeepSeek） | 选填 |
-| `BAIDU_VOICE_API_KEY` / `BAIDU_VOICE_SECRET` | 百度高精度语音转文字（不填则自动使用浏览器原生语音识别） | 选填 |
-| `SMTP_HOST` / `SMTP_USER` / `SMTP_PASS` | 邮件通知与找回密码（不填时管理后台验证码直接打印在终端） | 选填 |
-| `TRTC_SDKAPPID` / `TRTC_SECRETKEY` | 腾讯云 TRTC 音视频通话与直播 | 选填 |
-| `GAODE_JSAPI_KEY` / `GAODE_JSAPI_SECRET` | 高德地图位置分享 | 选填 |
+- **AI 助理**：`LLM_API_URL` / `LLM_API_KEY` / `LLM_MODEL_ID`（兼容 OpenAI / 豆包 / DeepSeek 等）
+- **语音转文字**：`BAIDU_VOICE_API_KEY` / `BAIDU_VOICE_SECRET`
+- **视频会议 / 直播**：`TRTC_SDKAPPID` / `TRTC_SECRETKEY`
+- **邮件与后台验证**：`SMTP_HOST` / `SMTP_USER` / `SMTP_PASS` / `ADMIN_SECURE_EMAIL`
+- **地图与推送**：`GAODE_JSAPI_KEY` / `WECHAT_APPID`
 
 ---
 
-## 📁 目录结构
+## English
 
-```text
-ooChat-opensource/
-├── start.js              # 跨平台一键智能启动器（自动寻端口 + 弹浏览器）
-├── start.command         # macOS 双击启动入口
-├── start.bat             # Windows 双击启动入口
-├── .env.example          # 环境变量配置模板（零密钥）
-├── package.json          # 根目录统一脚本
-├── backend/              # Node.js + Express + Socket.IO + SQLite 后端
-│   ├── server.js         # 主服务（含前后端单端口同源静态托管）
-│   ├── v3_engine.js      # CAS 秒传、网盘、PDF 秒开、语音与扩展引擎
-│   ├── oo_ship_agent.js  # 多步自主 Function-Calling AI Agent
-│   ├── pdf_engine.py     # PyMuPDF 毫秒级 PDF 分页/缩略图/搜索渲染器
-│   ├── agent_tools.py    # AI Agent 中文 PDF 报告生成与 ZIP 打包器
-│   └── admin_panel/      # 后台运维管理页面（/admin）
-└── frontend/             # Vue 3 + Vite 前端工程
-    └── src/
+**ooChat** is an open-source, all-in-one real-time communication and collaboration platform featuring a modern Liquid Glass UI. It brings together instant messaging, group chats, video conferencing, remote desktop control, a social discovery feed, integrated email, personal cloud drive, and an autonomous AI assistant—ready to run locally with a single command.
+
+### ✨ Key Features
+
+- **Chat & Group Messaging**: Real-time Socket.IO messaging, voice-to-text, sticker collection, freeform 8-way image cropping, multi-target forwarding, message quotes/recall, and interactive chat companions.
+- **Video Conferencing & Calls**: 1-on-1 and multi-party HD audio/video calls plus interactive live rooms.
+- **Remote Desktop Control**: Low-latency WebRTC cross-device screen viewing and remote control.
+- **Discovery Feed (Xiaohongshu-style Moments)**: Masonry feed for photos, videos, documents, and marketplace listings with likes, comments, and sharing.
+- **Integrated Email (ooMail)**: Built-in webmail view and instant message notifications with optional SSO integration.
+- **Global AI Assistant (ooShip Agent)**: Floating context-aware AI assistant with press-to-speak voice input and multi-step tool calling (summarize chats into PDF reports, zip files into Cloud Drive, etc.).
+- **Personal Cloud Drive & Document Preview**: Directory-based cloud storage, fast chunked/dedup uploads, and instant pinch-to-zoom PDF/Office preview.
+- **Mini-Programs & Cross-Platform UI**: Extensible mini-program store, real-time WebGL Liquid Glass rendering, dark/light themes, and full-screen support across Desktop, iOS, and Android.
+
+### 🚀 Quick Start
+
+Prerequisites: **Node.js >= 18** (optional: Python 3 with `pymupdf` & `reportlab` for fast server-side PDF rendering and AI PDF generation).
+
+```bash
+git clone https://github.com/weihdong/oochat.git
+cd oochat
+npm start
 ```
 
+> Or simply double-click `start.command` (macOS) / `start.bat` (Windows).  
+> The launcher automatically installs dependencies, builds the frontend, finds an available port (starting from `3000`), and **opens your browser automatically**.
+
+### ⚙️ Optional Configuration (`.env`)
+
+Core messaging, groups, discovery feed, and cloud drive work out-of-the-box with zero API keys. To enable AI Agent, cloud ASR, TRTC video calls, SMTP email, or maps, fill in the auto-generated `.env` file (see `.env.example`).
+
 ---
 
-## 🔒 开源安全说明
-- 本仓库已彻底移除所有生产环境 API 密钥、SMTP 授权码、私人域名、用户数据库与上传附件；
-- `.gitignore` 默认忽略 `.env`、`*.db`、`backend/uploads/*` 与签名密钥，二次开发推送时请勿提交敏感文件。
-
 ## 📄 License
+
 [MIT](./LICENSE)
