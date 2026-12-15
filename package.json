@@ -1,0 +1,18 @@
+{
+  "name": "oochat-opensource",
+  "version": "3.2.0",
+  "description": "ooChat - 现代化液态玻璃全栈即时通讯、小红书社区、个人网盘、秒开 PDF 与多步自主 AI Agent 协作平台",
+  "private": true,
+  "scripts": {
+    "start": "node start.js",
+    "start:headless": "node start.js --no-open",
+    "setup": "node start.js --setup-only",
+    "build:frontend": "npm --prefix frontend run build",
+    "dev:backend": "npm --prefix backend start",
+    "dev:frontend": "npm --prefix frontend run dev"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

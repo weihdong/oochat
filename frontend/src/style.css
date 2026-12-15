@@ -1,0 +1,414 @@
+/* src/style.css */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --app-height: 100%;
+  --app-width: 100%;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --list-panel-width: clamp(248px, 30vw, 320px);
+}
+
+html, body {
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important; /* 绝对禁止浏览器级别滚动条 */
+  background-color: var(--app-bg, #f5f5f5);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  position: fixed !important;
+  inset: 0 !important;
+}
+
+#app, .app-root-container {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: var(--app-height, 100%) !important;
+  max-width: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  background-color: var(--app-bg, #f5f5f5);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* iOS .mobileconfig WebClip / 主屏幕全屏独立应用：
+   解除 position: fixed + bottom: 0 对底部 34px 安全区的硬截断，使用真实物理屏高 100% 占满屏幕消除底白 */
+html.is-ios-standalone,
+html.is-ios-standalone body {
+  position: relative !important;
+  inset: auto !important;
+  width: 100vw !important;
+  height: var(--app-height, 100vh) !important;
+  min-height: var(--app-height, 100vh) !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+html.is-ios-standalone #app,
+html.is-ios-standalone .app-root-container {
+  position: relative !important;
+  inset: auto !important;
+  width: 100vw !important;
+  height: var(--app-height, 100vh) !important;
+  min-height: var(--app-height, 100vh) !important;
+  max-height: none !important;
+  overflow: hidden !important;
+}
+
+@media (max-width: 768px) {
+  html.is-ios-standalone .sliding-overlay,
+  html.is-ios-standalone .mobile-chat-overlay,
+  html.is-ios-standalone .oo-subpage-shell,
+  html.is-ios-standalone .xhs-detail-overlay {
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    height: var(--app-height, 100vh) !important;
+    min-height: var(--app-height, 100vh) !important;
+  }
+}
+
+/* 专治 iOS 点击输入框自动放大问题 */
+input, textarea, select {
+  font-size: 16px !important;
+}
+
+/* 顺便干掉移动端点击输入框时默认的高亮边框和阴影 */
+input, textarea, button, select, a {
+  -webkit-tap-highlight-color: rgba(0,0,0,0);
+}
+
+/* ==========================================================================
+   🍏 macOS 原生桌面端 (网页版电脑端同款布局：浅灰侧栏 + 中右双浅灰圆角矩形卡片)
+   ========================================================================== */
+html.is-mac,
+html.is-mac body,
+html.is-mac #app,
+html.is-mac .app-root-container {
+  width: 100% !important;
+  height: var(--app-height, 100dvh) !important;
+  max-width: 100% !important;
+  max-height: var(--app-height, 100dvh) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background-color: #e4e6eb !important; /* 外层优雅环境底色，衬托卡片 */
+}
+
+:root[data-theme="dark"] html.is-mac,
+:root[data-theme="dark"] html.is-mac body,
+:root[data-theme="dark"] html.is-mac #app,
+:root[data-theme="dark"] html.is-mac .app-root-container {
+  background-color: #121214 !important;
+}
+
+html.is-mac .app-wrapper,
+html.is-mac .layout-container {
+  width: 100% !important;
+  height: var(--app-height, 100dvh) !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  background: #e4e6eb !important;
+}
+
+:root[data-theme="dark"] html.is-mac .app-wrapper,
+:root[data-theme="dark"] html.is-mac .layout-container {
+  background: #121214 !important;
+}
+
+/* 1. macOS 左侧栏：更加轻盈纯净的浅灰色，顶部嵌入交通灯并支持窗口拖动 */
+html.is-mac .sidebar.desktop-only {
+  width: 68px !important;
+  min-width: 68px !important;
+  max-width: 68px !important;
+  padding-top: 50px !important; /* 精确为左上角系统红黄绿交通灯预留空间 */
+  background: #eff0f3 !important; /* 再浅一点点的纯净浅灰 */
+  border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
+  -webkit-app-region: drag; /* 侧边栏空白区域可拖拽移动窗口 */
+  box-sizing: border-box;
+}
+
+:root[data-theme="dark"] html.is-mac .sidebar.desktop-only {
+  background: #1a1a1c !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 侧边栏按钮禁止拖拽，保证点击顺畅 */
+html.is-mac .sidebar.desktop-only .avatar,
+html.is-mac .sidebar.desktop-only .nav-icons,
+html.is-mac .sidebar.desktop-only .bottom-icons,
+html.is-mac .sidebar.desktop-only .icon {
+  -webkit-app-region: no-drag !important;
+}
+
+/* 2. 主轨道区域：周围留白，给中间栏和右侧栏留出精致卡片空隙 */
+html.is-mac .main-content-track {
+  width: calc(100% - 68px) !important;
+  height: var(--app-height, 100dvh) !important;
+  padding: 8px !important;
+  box-sizing: border-box;
+  background: transparent !important;
+}
+
+html.is-mac .track-pane.pc-active {
+  display: flex !important;
+  gap: 8px !important;
+  height: calc(var(--app-height, 100dvh) - 16px) !important;
+  width: 100% !important;
+  min-height: 0 !important;
+}
+
+/* 3. 中间栏（会话列表）：舒适浅灰色圆角矩形卡片 */
+html.is-mac .chat-list-panel {
+  width: var(--list-panel-width, 320px) !important;
+  min-width: var(--list-panel-width, 320px) !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(0, 0, 0, 0.07) !important;
+  background: #f7f8fa !important; /* 浅灰色列表底色 */
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+  overflow: hidden !important;
+  box-sizing: border-box;
+}
+
+:root[data-theme="dark"] html.is-mac .chat-list-panel {
+  background: #1e1e22 !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* 中间栏顶部搜索区域支持窗口拖拽 */
+html.is-mac .list-header-wrapper {
+  -webkit-app-region: drag;
+  padding-top: 12px !important;
+  background: transparent !important;
+}
+
+html.is-mac .list-header-wrapper input {
+  -webkit-app-region: no-drag !important;
+  background: #ffffff !important;
+}
+
+/* 4. 右侧栏（聊天对话窗口与第三栏占位）：统一浅灰色圆角矩形卡片规范 */
+@media (min-width: 769px) {
+  :root {
+    --sidebar-width: 60px;
+  }
+  html.is-mac {
+    --sidebar-width: 68px;
+  }
+  .desktop-only-chat,
+  html.is-mac .desktop-only-chat {
+    flex: 1 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(0, 0, 0, 0.07) !important;
+    background: #f2f3f6 !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+    overflow: hidden !important;
+    box-sizing: border-box;
+    position: relative !important;
+  }
+  :root[data-theme="dark"] .desktop-only-chat,
+  :root[data-theme="dark"] html.is-mac .desktop-only-chat {
+    background: #18181a !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+  }
+}
+
+/* 确保聊天对话框内部主面板透出浅灰底色，消息列表透明不遮挡聊天背景与底部悬浮输入栏 */
+.desktop-only-chat .chat-main-panel,
+html.is-mac .desktop-only-chat .chat-main-panel {
+  background-color: #f2f3f6;
+}
+.desktop-only-chat .message-list,
+html.is-mac .desktop-only-chat .message-list {
+  background-color: transparent !important;
+}
+
+:root[data-theme="dark"] .desktop-only-chat .chat-main-panel,
+:root[data-theme="dark"] html.is-mac .desktop-only-chat .chat-main-panel {
+  background-color: #18181a;
+}
+:root[data-theme="dark"] .desktop-only-chat .message-list,
+:root[data-theme="dark"] html.is-mac .desktop-only-chat .message-list {
+  background-color: transparent !important;
+}
+
+/* 聊天窗口与顶栏拖拽控制：调小拖动触发高度至26px，并严防侵占返回按钮与操作按钮 */
+html.is-mac .tg-header-container {
+  -webkit-app-region: no-drag !important;
+  pointer-events: none;
+}
+html.is-mac .classic-header-container {
+  -webkit-app-region: no-drag !important;
+}
+html.is-mac .header-drag-area,
+html.is-mac .header-flex-spacer {
+  -webkit-app-region: drag !important;
+  height: 26px !important;
+  pointer-events: auto !important;
+}
+
+/* 强制保证所有顶栏按钮、返回按钮、操作元素禁止拖拽，保证高优先级点击绝对灵敏 */
+html.is-mac .header-left-btn,
+html.is-mac .header-circle-btn,
+html.is-mac .tg-right-capsule,
+html.is-mac .header-center-info,
+html.is-mac .chat-action-btn,
+html.is-mac .header-title-pill,
+html.is-mac .dynamic-island-wrapper,
+html.is-mac .dynamic-island,
+html.is-mac .bounce-active,
+html.is-mac button,
+html.is-mac a,
+html.is-mac input {
+  -webkit-app-region: no-drag !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 300005 !important;
+}
+
+/* 5. 个人主页与发现页悬浮大卡片同款统一圆角矩形规范 */
+@media (min-width: 769px) {
+  .my-profile-desktop-card,
+  html.is-mac .my-profile-desktop-card {
+    border-radius: 12px !important;
+    border: 1px solid rgba(0, 0, 0, 0.07) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+    overflow: hidden !important;
+    background: #f2f3f6 !important;
+  }
+  :root[data-theme="dark"] .my-profile-desktop-card,
+  :root[data-theme="dark"] html.is-mac .my-profile-desktop-card {
+    background: #18181a !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+  }
+}
+
+/* 约束第三栏覆盖层（Profile好友主页、小程序商店、群聊资料、云盘等）：
+   精准100%对齐第三栏真实坐标，统一12px圆角矩形框，严禁产生重复框中框或尺寸内缩偏差 */
+@media (min-width: 769px) {
+  .global-profile-overlay,
+  html.is-mac .global-profile-overlay {
+    position: absolute !important;
+    top: 8px !important;
+    bottom: 8px !important;
+    right: 8px !important;
+    left: calc(var(--sidebar-width, 60px) + 8px + var(--list-panel-width, 320px) + 8px) !important; /* 严格对齐第三栏左边界：侧边栏+内边距+中间栏+间距 */
+    width: auto !important;
+    height: auto !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(0, 0, 0, 0.07) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+    overflow: hidden !important;
+    background: #f2f3f6 !important;
+    box-sizing: border-box !important;
+    z-index: 100 !important;
+  }
+  :root[data-theme="dark"] .global-profile-overlay,
+  :root[data-theme="dark"] html.is-mac .global-profile-overlay {
+    background: #18181a !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+  }
+
+  /* 内部子组件完全贴合并填满第三栏圆角矩形，子元素本身不带圆角、边框与阴影，由外层容器统一裁剪 */
+  .global-profile-overlay .tg-profile-container,
+  .global-profile-overlay .profile-container,
+  .global-profile-overlay .miniprogram-store-container,
+  .global-profile-overlay .cloud-drive-container,
+  .my-profile-desktop-card .tg-profile-container,
+  .my-profile-desktop-card .xhs-discover-container {
+    position: absolute !important;
+    inset: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 100% !important;
+    width: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    background: transparent !important;
+  }
+}
+
+/* 6. 设置页面在桌面/网页端：无缝100%填满第三栏卡片，严禁重复产生框中框与圆角错位 */
+@media (min-width: 769px) {
+  .sliding-overlay,
+  html.is-mac .sliding-overlay {
+    position: absolute !important;
+    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 0 !important; /* 移除内部重复圆角，与外层第三栏无缝贴合 */
+    border: none !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    background: #f2f3f6 !important;
+    z-index: 1000 !important;
+  }
+}
+
+:root[data-theme="dark"] .sliding-overlay,
+:root[data-theme="dark"] html.is-mac .sliding-overlay {
+  background: #18181a !important;
+}
+
+/* 7. 全局极细优雅高质感滚动条规范（特别优化联系人列表、聊天对话框及全页面滚动条） */
+.scroll-list-area::-webkit-scrollbar,
+.message-list::-webkit-scrollbar,
+.contact-scroll-area::-webkit-scrollbar,
+.detail-scroll-body::-webkit-scrollbar,
+.tg-scroll-body::-webkit-scrollbar,
+.overlay-scroll-area::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  width: 4px !important;
+  height: 4px !important;
+}
+*::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.16) !important;
+  border-radius: 4px !important;
+  transition: background 0.2s ease !important;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.35) !important;
+}
+:root[data-theme="dark"] *::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2) !important;
+}
+:root[data-theme="dark"] *::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.42) !important;
+}

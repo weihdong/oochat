@@ -1,0 +1,711 @@
+/* ==========================================================================
+   Liquid Glass v2 · 直接移植自 /liquid-glass-web/index.html 
+   真实 WebGL SDF 物理光学液态玻璃样式层（覆盖全站及聊天对话框内所有按钮）
+   参数：uZoom=1.14x | uBevelRatio=24% | uRefract=0.045 | uReflect=0.32 | uDisp=0.32 | uBlur=0 | uSmooth=30
+   彻底清除全部毛玻璃 blur 样式，由 WebGL Canvas 连续 60fps 实时渲染曲面折射与动态光影
+   ========================================================================== */
+
+:root {
+  --lg-text: #111827;
+  --lg-subpage-bg: #f5f6f8;
+  --lg-subpage-card: rgba(255, 255, 255, 0.88);
+  --lg-subpage-border: rgba(15, 23, 42, 0.08);
+  --lg-fallback-shadow:
+    0 10px 28px rgba(15, 23, 42, 0.14),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.92),
+    inset 0 -1.5px 2px rgba(255, 245, 224, 0.55);
+}
+
+:root[data-theme="dark"] {
+  --lg-text: #f9fafb;
+  --lg-subpage-bg: #121316;
+  --lg-subpage-card: rgba(28, 30, 36, 0.9);
+  --lg-subpage-border: rgba(255, 255, 255, 0.09);
+  --lg-fallback-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.52),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.58),
+    inset 0 -1.5px 2px rgba(255, 240, 210, 0.25);
+}
+
+/* ==========================================================================
+   1. WebGL 液态玻璃底层投影画布（绝对零遮挡，位于每个按钮最底层 z-index: 0）
+   ========================================================================== */
+canvas.lg-webgl-slot {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+  display: block !important;
+}
+
+/* ==========================================================================
+   2. 全站 + 聊天对话框内全部按钮统一真液态玻璃（零 blur、零发灰、透出 WebGL 真折射）
+   ========================================================================== */
+.lg-glass,
+.glass-element,
+.liquid-glass-element,
+.liquid-pill,
+.liquid-circle,
+.oo-ship-orb,
+.store-title-glass-pill,
+.oo-native-glass-btn,
+.radial-circle-btn,
+.bottom-btn,
+.bottom-input-pill,
+.tool-circle,
+.tg-right-capsule,
+.header-left-btn,
+.header-circle-btn,
+.header-center-info,
+.header-icon-btn,
+.header-title-pill,
+.search-pill,
+.adopt-sprite-pill,
+.oo-subpage-title-pill,
+.publish-mode-switch,
+.lg-action-btn,
+.unread-float-bar,
+.csdh-chip,
+.quick-sticker-chip,
+.at-sprite-suggest-bar,
+.add-friend-btn,
+.buy-btn,
+.fallback-open-btn,
+.preview-glass-btn,
+.red-packet-pill,
+.inline-web-address,
+.edit-profile-btn,
+.tg-action-btn,
+.small-btn:not(.accept-btn):not(.reject-btn),
+.action-circle-btn,
+.rc-copy-btn,
+.pdf-floating-toolbar,
+.ppt-floating-bar,
+.pdf-action-btn,
+.moment-contact-author-btn,
+.moment-confirm-close-btn,
+.modal-actions button {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+  isolation: isolate;
+}
+
+:root[data-theme="dark"] .lg-glass,
+:root[data-theme="dark"] .glass-element,
+:root[data-theme="dark"] .liquid-glass-element,
+:root[data-theme="dark"] .liquid-pill,
+:root[data-theme="dark"] .liquid-circle,
+:root[data-theme="dark"] .oo-ship-orb,
+:root[data-theme="dark"] .store-title-glass-pill,
+:root[data-theme="dark"] .oo-native-glass-btn,
+:root[data-theme="dark"] .radial-circle-btn,
+:root[data-theme="dark"] .bottom-btn,
+:root[data-theme="dark"] .bottom-input-pill,
+:root[data-theme="dark"] .tool-circle,
+:root[data-theme="dark"] .tg-right-capsule,
+:root[data-theme="dark"] .header-left-btn,
+:root[data-theme="dark"] .header-circle-btn,
+:root[data-theme="dark"] .header-center-info,
+:root[data-theme="dark"] .header-icon-btn,
+:root[data-theme="dark"] .header-title-pill,
+:root[data-theme="dark"] .search-pill,
+:root[data-theme="dark"] .adopt-sprite-pill,
+:root[data-theme="dark"] .oo-subpage-title-pill,
+:root[data-theme="dark"] .publish-mode-switch,
+:root[data-theme="dark"] .lg-action-btn,
+:root[data-theme="dark"] .unread-float-bar,
+:root[data-theme="dark"] .csdh-chip,
+:root[data-theme="dark"] .quick-sticker-chip,
+:root[data-theme="dark"] .at-sprite-suggest-bar,
+:root[data-theme="dark"] .add-friend-btn,
+:root[data-theme="dark"] .buy-btn,
+:root[data-theme="dark"] .fallback-open-btn,
+:root[data-theme="dark"] .preview-glass-btn,
+:root[data-theme="dark"] .red-packet-pill,
+:root[data-theme="dark"] .inline-web-address,
+:root[data-theme="dark"] .edit-profile-btn,
+:root[data-theme="dark"] .tg-action-btn,
+:root[data-theme="dark"] .small-btn:not(.accept-btn):not(.reject-btn),
+:root[data-theme="dark"] .action-circle-btn,
+:root[data-theme="dark"] .rc-copy-btn,
+:root[data-theme="dark"] .pdf-floating-toolbar,
+:root[data-theme="dark"] .ppt-floating-bar,
+:root[data-theme="dark"] .pdf-action-btn,
+:root[data-theme="dark"] .moment-contact-author-btn,
+:root[data-theme="dark"] .moment-confirm-close-btn,
+:root[data-theme="dark"] .modal-actions button {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.32) !important;
+}
+
+/* 保证所有按钮内部文字/图标始终位于 WebGL 折射画布之上 */
+.lg-glass > :not(canvas.lg-webgl-slot),
+.glass-element > :not(canvas.lg-webgl-slot),
+.liquid-glass-element > :not(canvas.lg-webgl-slot),
+.liquid-pill > :not(canvas.lg-webgl-slot),
+.liquid-circle > :not(canvas.lg-webgl-slot),
+.oo-ship-orb > :not(canvas.lg-webgl-slot),
+.store-title-glass-pill > :not(canvas.lg-webgl-slot),
+.oo-native-glass-btn > :not(canvas.lg-webgl-slot),
+.radial-circle-btn > :not(canvas.lg-webgl-slot),
+.bottom-btn > :not(canvas.lg-webgl-slot),
+.bottom-input-pill > :not(canvas.lg-webgl-slot),
+.tool-circle > :not(canvas.lg-webgl-slot),
+.tg-right-capsule > :not(canvas.lg-webgl-slot),
+.header-left-btn > :not(canvas.lg-webgl-slot),
+.header-circle-btn > :not(canvas.lg-webgl-slot),
+.header-center-info > :not(canvas.lg-webgl-slot),
+.header-icon-btn > :not(canvas.lg-webgl-slot),
+.header-title-pill > :not(canvas.lg-webgl-slot),
+.search-pill > :not(canvas.lg-webgl-slot),
+.adopt-sprite-pill > :not(canvas.lg-webgl-slot),
+.oo-subpage-title-pill > :not(canvas.lg-webgl-slot),
+.publish-mode-switch > :not(canvas.lg-webgl-slot),
+.lg-action-btn > :not(canvas.lg-webgl-slot),
+.unread-float-bar > :not(canvas.lg-webgl-slot),
+.csdh-chip > :not(canvas.lg-webgl-slot),
+.quick-sticker-chip > :not(canvas.lg-webgl-slot),
+.at-sprite-suggest-bar > :not(canvas.lg-webgl-slot),
+.add-friend-btn > :not(canvas.lg-webgl-slot),
+.buy-btn > :not(canvas.lg-webgl-slot),
+.fallback-open-btn > :not(canvas.lg-webgl-slot),
+.preview-glass-btn > :not(canvas.lg-webgl-slot),
+.red-packet-pill > :not(canvas.lg-webgl-slot),
+.inline-web-address > :not(canvas.lg-webgl-slot),
+.edit-profile-btn > :not(canvas.lg-webgl-slot),
+.tg-action-btn > :not(canvas.lg-webgl-slot),
+.small-btn:not(.accept-btn):not(.reject-btn) > :not(canvas.lg-webgl-slot),
+.action-circle-btn > :not(canvas.lg-webgl-slot),
+.rc-copy-btn > :not(canvas.lg-webgl-slot),
+.pdf-floating-toolbar > :not(canvas.lg-webgl-slot),
+.ppt-floating-bar > :not(canvas.lg-webgl-slot),
+.pdf-action-btn > :not(canvas.lg-webgl-slot),
+.moment-contact-author-btn > :not(canvas.lg-webgl-slot),
+.moment-confirm-close-btn > :not(canvas.lg-webgl-slot),
+.modal-actions button > :not(canvas.lg-webgl-slot) {
+  position: relative;
+  z-index: 2;
+}
+
+/* 按钮文字对比度规范（透明水晶按钮上保持清晰易读） */
+.lg-glass,
+.glass-element,
+.liquid-glass-element,
+.header-left-btn,
+.header-circle-btn,
+.header-center-info,
+.header-icon-btn,
+.header-title-pill,
+.oo-subpage-title-pill,
+.bottom-btn,
+.bottom-input-pill,
+.tool-circle,
+.tg-right-capsule,
+.csdh-chip,
+.quick-sticker-chip,
+.small-btn:not(.accept-btn):not(.reject-btn),
+.rc-copy-btn,
+.lg-action-btn,
+.modal-actions button {
+  color: var(--lg-text);
+}
+
+/* 语义强调型彩色液态水晶按钮（保持底层 WebGL 真折射透出，仅叠一层极通透有色晶体染色） */
+.lg-action-btn.primary,
+.modal-actions .confirm-btn,
+.moment-contact-author-btn {
+  color: var(--theme-color, #07c160) !important;
+  font-weight: 700 !important;
+}
+.lg-action-btn.primary::after,
+.modal-actions .confirm-btn::after,
+.moment-contact-author-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(7, 193, 96, 0.14);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lg-action-btn.accent-red,
+.buy-btn {
+  color: #ff2442 !important;
+  font-weight: 700 !important;
+}
+.lg-action-btn.accent-red::after,
+.buy-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255, 36, 66, 0.14);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.add-friend-btn {
+  color: #ea580c !important;
+  font-weight: 700 !important;
+}
+.add-friend-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(249, 115, 22, 0.14);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.quick-sticker-chip {
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1), 0 1px 4px rgba(15, 23, 42, 0.06) !important;
+}
+:root[data-theme="dark"] .quick-sticker-chip {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.36), 0 1px 4px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* 聊天气泡上方快捷按钮与胶囊统一圆角 */
+.csdh-chip,
+.quick-sticker-chip,
+.unread-float-bar,
+.add-friend-btn,
+.buy-btn,
+.small-btn:not(.accept-btn):not(.reject-btn) {
+  border-radius: 999px !important;
+}
+
+/* 深色沉浸页面（视频全屏、相册大图、远程画布）按钮文字纯白高亮 */
+.dark-glass,
+.preview-top-bar .preview-glass-btn,
+.rc-floating-action-group .action-circle-btn,
+.pdf-floating-toolbar,
+.ppt-floating-bar {
+  color: #ffffff !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* 聊天顶部提示横幅保留轻微半透可读层 */
+.temp-banner.glass-element::after,
+.product-banner.glass-element::after,
+.csdh-welcome-card.glass-element::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.52);
+  pointer-events: none;
+  z-index: 1;
+}
+:root[data-theme="dark"] .temp-banner.glass-element::after,
+:root[data-theme="dark"] .product-banner.glass-element::after,
+:root[data-theme="dark"] .csdh-welcome-card.glass-element::after {
+  background: rgba(18, 20, 26, 0.56);
+}
+
+/* 底栏液态玻璃胶囊：保持 2px 精致呼吸边并解除溢出裁切，让滑块静止饱满、滑动时自然超出矩形条 */
+.liquid-pill {
+  padding: 2px !important;
+  overflow: visible !important;
+}
+.liquid-pill .nav-slider {
+  position: absolute !important;
+  z-index: 1 !important;
+  background: rgba(255, 255, 255, 0.34) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow:
+    0 3px 12px rgba(15, 23, 42, 0.12),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    inset 0 -1px 2px rgba(255, 245, 224, 0.4) !important;
+}
+:root[data-theme="dark"] .liquid-pill .nav-slider {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.4),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.5) !important;
+}
+.liquid-circle svg {
+  stroke: var(--lg-text) !important;
+}
+:root[data-theme="dark"] .liquid-circle svg {
+  stroke: #ffffff !important;
+}
+
+/* 桌面端左侧栏保持纯净原版图标高亮（不套液态玻璃矩形） */
+@media (min-width: 769px) {
+  .sidebar.desktop-only .avatar {
+    border-radius: var(--avatar-radius, 50%) !important;
+  }
+}
+
+/* oo 飞船展开面板与弹窗（底层 WebGL 液态折射 + 轻透晶体可读覆盖层，零 blur 模糊） */
+.modal-overlay {
+  background: rgba(15, 23, 42, 0.32) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+:root[data-theme="dark"] .modal-overlay {
+  background: rgba(0, 0, 0, 0.54) !important;
+}
+
+.oo-ship-panel,
+.premium-modal-box,
+.modal-card,
+.moment-modal-card,
+.forward-card,
+.custom-modal-card,
+.context-menu,
+.chat-context-menu,
+.add-menu {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.24) !important;
+  color: var(--lg-text) !important;
+  isolation: isolate;
+}
+:root[data-theme="dark"] .oo-ship-panel,
+:root[data-theme="dark"] .premium-modal-box,
+:root[data-theme="dark"] .modal-card,
+:root[data-theme="dark"] .moment-modal-card,
+:root[data-theme="dark"] .forward-card,
+:root[data-theme="dark"] .custom-modal-card,
+:root[data-theme="dark"] .context-menu,
+:root[data-theme="dark"] .chat-context-menu,
+:root[data-theme="dark"] .add-menu {
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65) !important;
+}
+
+.oo-ship-panel::after,
+.premium-modal-box::after,
+.modal-card::after,
+.moment-modal-card::after,
+.forward-card::after,
+.custom-modal-card::after,
+.context-menu::after,
+.chat-context-menu::after,
+.add-menu::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.62);
+  pointer-events: none;
+  z-index: 1;
+}
+:root[data-theme="dark"] .oo-ship-panel::after,
+:root[data-theme="dark"] .premium-modal-box::after,
+:root[data-theme="dark"] .modal-card::after,
+:root[data-theme="dark"] .moment-modal-card::after,
+:root[data-theme="dark"] .forward-card::after,
+:root[data-theme="dark"] .custom-modal-card::after,
+:root[data-theme="dark"] .context-menu::after,
+:root[data-theme="dark"] .chat-context-menu::after,
+:root[data-theme="dark"] .add-menu::after {
+  background: rgba(18, 20, 26, 0.68);
+}
+
+.oo-ship-panel > :not(canvas.lg-webgl-slot),
+.premium-modal-box > :not(canvas.lg-webgl-slot),
+.modal-card > :not(canvas.lg-webgl-slot),
+.moment-modal-card > :not(canvas.lg-webgl-slot),
+.forward-card > :not(canvas.lg-webgl-slot),
+.custom-modal-card > :not(canvas.lg-webgl-slot),
+.context-menu > :not(canvas.lg-webgl-slot),
+.chat-context-menu > :not(canvas.lg-webgl-slot),
+.add-menu > :not(canvas.lg-webgl-slot) {
+  position: relative;
+  z-index: 2;
+}
+
+.premium-modal-box {
+  border-radius: 22px !important;
+}
+.premium-modal-box input[type="text"],
+.premium-modal-box input[type="password"],
+.premium-modal-box input[type="number"],
+.premium-modal-box textarea {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  border-radius: 12px !important;
+  color: var(--lg-text) !important;
+}
+:root[data-theme="dark"] .premium-modal-box input[type="text"],
+:root[data-theme="dark"] .premium-modal-box input[type="password"],
+:root[data-theme="dark"] .premium-modal-box input[type="number"],
+:root[data-theme="dark"] .premium-modal-box textarea {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+}
+.premium-modal-box .modal-actions button,
+.moment-modal-footer button {
+  border-radius: 999px !important;
+}
+
+/* 通用二级页面液态玻璃行动按钮 */
+.lg-action-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s, opacity 0.2s;
+}
+.lg-action-btn:hover:not(:disabled) {
+  transform: translateY(-1px) scale(1.03);
+}
+.lg-action-btn:active:not(:disabled) {
+  transform: scale(1.12);
+}
+.lg-action-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   3. 统一简约专业二级页面基础规范（发表 / 直播 / 远程控制共用）
+   ========================================================================== */
+.oo-subpage-shell {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: var(--app-height, 100dvh);
+  z-index: 2500;
+  background: var(--lg-subpage-bg);
+  color: var(--text-primary, #111827);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (min-width: 769px) {
+  .my-profile-desktop-card .oo-subpage-shell {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+  }
+}
+
+.oo-subpage-header {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 12px) 18px 12px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  z-index: 30;
+  pointer-events: none;
+}
+.oo-subpage-header > * {
+  pointer-events: auto;
+}
+
+.oo-subpage-title-pill {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--lg-text);
+}
+
+.oo-subpage-scroll {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 68px) 20px calc(96px + var(--safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+  box-sizing: border-box !important;
+}
+
+.oo-subpage-container {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto !important;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* 去除矩形卡片框包裹，简约大方直接融入页面 */
+.oo-subpage-card,
+.oo-subpage-section {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .oo-subpage-card,
+:root[data-theme="dark"] .oo-subpage-section {
+  box-shadow: none;
+}
+
+.oo-subpage-section-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary, #6b7280);
+  margin-bottom: 10px !important;
+  display: block;
+}
+
+/* 底栏完全悬浮透明无遮罩，取消/提交按钮直接浮于列表内容上方 */
+.oo-subpage-footer {
+  position: absolute !important;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  flex-shrink: 0;
+  padding: 12px 20px calc(18px + var(--safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  pointer-events: none;
+}
+.oo-subpage-footer-inner {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto !important;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  background: transparent !important;
+  pointer-events: none;
+}
+.oo-subpage-footer-inner > * {
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   4. 主页信息展示矩形（.no-webgl-glass）与手动关闭液态玻璃开关（data-liquid-glass="off"）时的零卡顿轻量纯 CSS 样式
+   ========================================================================== */
+.no-webgl-glass,
+.tg-info-card.no-webgl-glass,
+html[data-liquid-glass="off"] .lg-glass,
+html[data-liquid-glass="off"] .glass-element,
+html[data-liquid-glass="off"] .liquid-pill,
+html[data-liquid-glass="off"] .liquid-circle,
+html[data-liquid-glass="off"] .oo-ship-orb,
+html[data-liquid-glass="off"] .store-title-glass-pill,
+html[data-liquid-glass="off"] .oo-native-glass-btn,
+html[data-liquid-glass="off"] .oo-ship-panel,
+html[data-liquid-glass="off"] .balloon-basket-pill,
+html[data-liquid-glass="off"] .radial-circle-btn,
+html[data-liquid-glass="off"] .bottom-btn,
+html[data-liquid-glass="off"] .bottom-input-pill,
+html[data-liquid-glass="off"] .tool-circle,
+html[data-liquid-glass="off"] .tg-right-capsule,
+html[data-liquid-glass="off"] .header-left-btn,
+html[data-liquid-glass="off"] .header-circle-btn,
+html[data-liquid-glass="off"] .header-center-info,
+html[data-liquid-glass="off"] .header-icon-btn,
+html[data-liquid-glass="off"] .adopt-sprite-pill,
+html[data-liquid-glass="off"] .oo-subpage-title-pill,
+html[data-liquid-glass="off"] .lg-action-btn,
+html[data-liquid-glass="off"] .unread-float-bar,
+html[data-liquid-glass="off"] .csdh-chip,
+html[data-liquid-glass="off"] .quick-sticker-chip,
+html[data-liquid-glass="off"] .small-btn:not(.accept-btn):not(.reject-btn) {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.88) !important;
+  color: var(--lg-text) !important;
+}
+
+/* 新增网盘菜单按钮接入统一 WebGL 折射层 */
+.drive-menu-trigger-btn,
+.drive-menu-panel {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  isolation: isolate;
+}
+
+.drive-menu-trigger-btn > :not(canvas.lg-webgl-slot),
+.drive-menu-panel > :not(canvas.lg-webgl-slot) {
+  position: relative;
+  z-index: 2;
+}
+
+:root[data-theme="dark"] .no-webgl-glass,
+:root[data-theme="dark"] .tg-info-card.no-webgl-glass,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .lg-glass,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .glass-element,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .liquid-pill,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .liquid-circle,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .oo-ship-orb,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .store-title-glass-pill,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .oo-native-glass-btn,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .oo-ship-panel,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .balloon-basket-pill,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .radial-circle-btn,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .bottom-btn,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .bottom-input-pill,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .tool-circle,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .tg-right-capsule,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .header-left-btn,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .header-circle-btn,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .header-center-info,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .header-icon-btn,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .adopt-sprite-pill,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .oo-subpage-title-pill,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .lg-action-btn,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .unread-float-bar,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .csdh-chip,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .quick-sticker-chip,
+:root[data-theme="dark"] html[data-liquid-glass="off"] .small-btn:not(.accept-btn):not(.reject-btn) {
+  background: rgba(34, 36, 44, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.14) !important;
+  color: #f9fafb !important;
+}
+
+/* 全局统一的二级页面右侧滑入/滑出过渡（与小红书发表动态完全同款，移动端和电脑端均生效） */
+.subpage-slide-enter-active,
+.subpage-slide-leave-active {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+  will-change: transform;
+}
+.subpage-slide-enter-from,
+.subpage-slide-leave-to {
+  transform: translate3d(100%, 0, 0);
+  opacity: 0.96;
+}

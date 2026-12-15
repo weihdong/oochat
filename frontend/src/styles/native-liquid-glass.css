@@ -1,0 +1,493 @@
+/* 原版 liquidglass2（http://127.0.0.1:4188/docs）专用无副作用 Tailwind 工具层 */
+/* 仅引入 theme 与 utilities，绝不引入 Preflight reset，100% 保护 ooChat 3.0 原有样式 */
+@import 'tailwindcss/theme.css';
+@import 'tailwindcss/utilities.css';
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+:root {
+  --glass-surface: #ffffff;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ring: #2788f5;
+}
+
+:root[data-theme="dark"] {
+  --glass-surface: #1c1c1e;
+  --ring: #3291ff;
+}
+
+/* ==========================================================================
+   全端（含旧版安卓浏览器 / 微信 X5 / 国产手机自带浏览器）非 @layer 标准样式护航
+   不依赖 @layer、oklch()、color-mix()，彻底消除原生 <button> 灰底黑边与样式丢失
+   ========================================================================== */
+.native-lg-host button,
+[data-glass-host],
+[data-glass-popup],
+[data-glass-popup] button,
+[popover][data-glass-popup] {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0 solid transparent;
+  background: transparent;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  box-sizing: border-box;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[popover][data-glass-popup] {
+  inset: auto;
+  padding: 0;
+  overflow: visible;
+}
+
+/* 彻底杜绝展开动画底下残留原生黑边或深色模式全局 border-color 污染 */
+[data-glass-host][data-glass-ready],
+[data-glass-anchor][data-glass-ready],
+[data-glass-anchor][data-glass-morphing],
+[data-glass-popup]:not([data-glass-off]),
+[popover][data-glass-popup]:not([data-glass-off]) {
+  border-width: 0 !important;
+  border-style: none !important;
+  border-color: transparent !important;
+  outline: none !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 原版组件挂载宿主：完全透明无额外框，保证 WebGL2 画布溢出光晕不被裁切 */
+.native-lg-host {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  overflow: visible;
+}
+
+.native-lg-host.is-block {
+  display: flex;
+  width: 100%;
+}
+
+/* 保证原版 GlassDropdownMenu / GlassSelect 弹出的菜单始终位于所有二级页面与设置层之上 */
+[data-glass-popup] {
+  z-index: 99999 !important;
+}
+
+/* 通用玻璃按钮降级标准样式（即使 @layer utilities 失效依然圆润美观） */
+.native-lg-host [data-glass-host]:not(.oo-bottom-tabs-root):not([data-glass-ready]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  color: #1d1d1f;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+:root[data-theme="dark"] .native-lg-host [data-glass-host]:not(.oo-bottom-tabs-root):not([data-glass-ready]) {
+  background: rgba(44, 44, 48, 0.78);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f5f5f7;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* ==========================================================================
+   底栏四大切换按钮（全端标准 CSS + 安卓跟手液态玻璃滑块自适应）
+   ========================================================================== */
+.oo-bottom-tabs-root {
+  position: relative;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 0 !important;
+  border-radius: 28px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.oo-bottom-tab-item {
+  position: relative !important;
+  flex: 1 1 0% !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 28px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  cursor: pointer;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  color: #171717;
+  transition: color 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 2;
+}
+:root[data-theme="dark"] .oo-bottom-tab-item {
+  color: rgba(255, 255, 255, 0.9);
+}
+.oo-bottom-tab-item.is-active {
+  color: #007aff !important;
+}
+:root[data-theme="dark"] .oo-bottom-tab-item.is-active {
+  color: #38bdf8 !important;
+}
+.oo-bottom-tabs-root[data-glass-traveling] .oo-bottom-tab-item.is-active {
+  color: #171717 !important;
+}
+:root[data-theme="dark"] .oo-bottom-tabs-root[data-glass-traveling] .oo-bottom-tab-item.is-active {
+  color: #ffffff !important;
+}
+.oo-bottom-tab-item.is-hovered {
+  color: #007aff !important;
+}
+:root[data-theme="dark"] .oo-bottom-tab-item.is-hovered {
+  color: #38bdf8 !important;
+}
+.oo-bottom-tab-item.is-hovered .oo-bottom-tab-icon,
+.oo-bottom-tab-item.is-hovered .oo-bottom-tab-label {
+  transform: scale(1.06);
+}
+.oo-bottom-tab-icon,
+.oo-bottom-tab-label {
+  position: relative;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.oo-bottom-tab-highlight {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  background: rgba(0, 0, 0, 0.16);
+  pointer-events: none;
+  z-index: 1;
+}
+:root[data-theme="dark"] .oo-bottom-tab-highlight {
+  background: rgba(255, 255, 255, 0.24);
+}
+.oo-bottom-tabs-root[data-glass-moving] .oo-bottom-tab-highlight {
+  opacity: 0 !important;
+}
+
+/* 安卓端跟手弹性液态玻璃滑块：静止紧贴底栏（仅比矩形条小 2px），滑动时优雅放大超出矩形条 */
+.oo-android-tab-slider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 25%;
+  border-radius: 28px;
+  pointer-events: none;
+  z-index: 1;
+  background: rgba(0, 0, 0, 0.16);
+  border: 0.5px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+  transform-origin: center center;
+  will-change: transform;
+  transition:
+    transform 0.36s cubic-bezier(0.28, 1.32, 0.48, 1),
+    background-color 0.2s ease,
+    box-shadow 0.22s ease,
+    border-color 0.2s ease;
+}
+:root[data-theme="dark"] .oo-android-tab-slider {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.24);
+}
+.oo-android-tab-slider.is-dragging {
+  transition:
+    background-color 0.18s ease,
+    box-shadow 0.2s ease,
+    border-color 0.18s ease;
+}
+.oo-android-tab-slider.is-swollen {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.32) 55%, rgba(255, 255, 255, 0.52) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 10px 26px rgba(15, 23, 42, 0.18),
+    0 2px 6px rgba(15, 23, 42, 0.08),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 3px rgba(0, 122, 255, 0.12);
+  -webkit-backdrop-filter: blur(10px) saturate(180%);
+  backdrop-filter: blur(10px) saturate(180%);
+}
+:root[data-theme="dark"] .oo-android-tab-slider.is-swollen {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.11) 55%, rgba(255, 255, 255, 0.22) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.45),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.5),
+    inset 0 -1.5px 3px rgba(56, 189, 248, 0.22);
+}
+
+/* ==========================================================================
+   设置页面开关（Switch）全安卓自适应苹果液态玻璃风格样式
+   ========================================================================== */
+.oo-glass-switch-btn {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 9999px !important;
+  background: transparent !important;
+  cursor: pointer;
+  touch-action: none;
+  outline: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+.oo-glass-switch-fallback {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: rgba(120, 120, 128, 0.26);
+  transition: background-color 0.26s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+}
+:root[data-theme="dark"] .oo-glass-switch-fallback {
+  background: rgba(120, 120, 128, 0.42);
+}
+.oo-glass-switch-fallback.is-on {
+  background: var(--oo-switch-accent, #34c759);
+}
+.oo-glass-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  height: calc(100% - 4px);
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ffffff 0%, #f2f3f7 100%);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.22),
+    0 0.5px 1.5px rgba(0, 0, 0, 0.12),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95);
+  transition:
+    transform 0.28s cubic-bezier(0.32, 1.28, 0.52, 1),
+    width 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+  will-change: transform;
+}
+.oo-glass-switch-knob.is-pressed {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.42) 60%, rgba(255, 255, 255, 0.72) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.24),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* ==========================================================================
+   设置页面液态玻璃进度条滑块（RangeSlider）全安卓自适应苹果风格样式
+   ========================================================================== */
+.oo-glass-slider-field {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 6px;
+}
+.oo-glass-slider-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+}
+.oo-glass-slider-track {
+  position: relative;
+  flex: 1 1 0%;
+  width: 100%;
+  min-width: 80px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.oo-slider-fallback-bar {
+  position: relative;
+  width: 100%;
+  border-radius: 9999px;
+  background: rgba(120, 120, 128, 0.22);
+  overflow: visible;
+  pointer-events: none;
+}
+:root[data-theme="dark"] .oo-slider-fallback-bar {
+  background: rgba(255, 255, 255, 0.18);
+}
+.oo-slider-fallback-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  border-radius: 9999px;
+  background: var(--oo-slider-accent, #007aff);
+  pointer-events: none;
+}
+.oo-slider-fallback-thumb {
+  position: absolute;
+  top: 50%;
+  width: 34px;
+  height: 22px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f3f7 100%);
+  border: 0.5px solid rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.18),
+    0 1px 2px rgba(0, 0, 0, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95);
+  transform: translate(-50%, -50%) scale(1);
+  transition:
+    transform 0.2s cubic-bezier(0.32, 1.35, 0.52, 1),
+    background 0.18s ease,
+    box-shadow 0.2s ease;
+  pointer-events: none;
+  will-change: transform, left;
+}
+.oo-slider-fallback-thumb.is-pressed {
+  transform: translate(-50%, -50%) scale(1.36, 1.44);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.34) 55%, rgba(255, 255, 255, 0.62) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 8px 22px rgba(15, 23, 42, 0.22),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.96);
+  -webkit-backdrop-filter: blur(8px) saturate(170%);
+  backdrop-filter: blur(8px) saturate(170%);
+}
+:root[data-theme="dark"] .oo-slider-fallback-thumb.is-pressed {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.14) 55%, rgba(255, 255, 255, 0.28) 100%);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+/* ==========================================================================
+   安卓端自适应界面模式/下拉菜单（零 Popover API 依赖、纯标准 CSS）
+   ========================================================================== */
+.oo-android-dd-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.oo-android-dd-trigger {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 34px !important;
+  padding: 0 14px !important;
+  border-radius: 9999px !important;
+  background: rgba(120, 120, 128, 0.12) !important;
+  border: 0.5px solid rgba(15, 23, 42, 0.1) !important;
+  color: #1d1d1f !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.18s ease;
+}
+.oo-android-dd-trigger:active {
+  transform: scale(0.95);
+}
+:root[data-theme="dark"] .oo-android-dd-trigger {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f5f5f7 !important;
+}
+.oo-android-dd-menu {
+  position: fixed;
+  min-width: 148px;
+  padding: 6px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.08);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: ooAndroidDdPop 0.2s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+}
+:root[data-theme="dark"] .oo-android-dd-menu {
+  background: rgba(34, 34, 38, 0.95);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+.oo-android-dd-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 38px !important;
+  padding: 0 12px !important;
+  border-radius: 12px !important;
+  border: none !important;
+  background: transparent !important;
+  color: #1d1d1f !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  text-align: left !important;
+  cursor: pointer;
+}
+.oo-android-dd-item.is-selected {
+  background: rgba(0, 122, 255, 0.1) !important;
+  color: #007aff !important;
+  font-weight: 600 !important;
+}
+:root[data-theme="dark"] .oo-android-dd-item {
+  color: #f5f5f7 !important;
+}
+:root[data-theme="dark"] .oo-android-dd-item.is-selected {
+  background: rgba(56, 189, 248, 0.18) !important;
+  color: #38bdf8 !important;
+}
+@keyframes ooAndroidDdPop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

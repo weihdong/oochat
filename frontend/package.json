@@ -1,0 +1,99 @@
+{
+  "name": "wechat-clone-frontend",
+  "private": true,
+  "version": "3.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build:mac": "vite build && electron-builder --mac",
+    "build:win": "vite build && electron-builder --win --x64",
+    "build:all": "vite build && electron-builder --mac --win --x64"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.4.1",
+    "@nut-tree/nut-js": "^3.1.2",
+    "@ui-sdk/core": "^0.1.0-beta.13",
+    "@ui-sdk/react": "^0.1.0-beta.13",
+    "@vueuse/core": "^14.3.0",
+    "dayjs": "^1.11.19",
+    "hls.js": "^1.6.16",
+    "html5-qrcode": "^2.3.8",
+    "jsqr": "^1.4.0",
+    "pdfjs-dist": "^6.5.438",
+    "pptx-preview": "^1.0.7",
+    "qrcode.vue": "^3.8.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "socket.io-client": "^4.8.3",
+    "three": "^0.187.0",
+    "trtc-js-sdk": "^4.15.22",
+    "vue": "^3.5.25",
+    "vue-router": "^5.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.4.1",
+    "@capacitor/cli": "^8.4.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.0.2",
+    "electron": "^43.0.0",
+    "electron-builder": "^26.15.3",
+    "tailwindcss": "^4.3.5",
+    "vite": "^7.3.1",
+    "vite-plugin-electron": "^1.1.0",
+    "vite-plugin-electron-renderer": "^1.0.0"
+  },
+  "main": "dist-electron/main.js",
+  "build": {
+    "appId": "com.oochat.app",
+    "productName": "ooChat",
+    "icon": "build/icon.png",
+    "directories": {
+      "output": "../ooChat_releases_2.8"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*"
+    ],
+    "mac": {
+      "icon": "build/icon.icns",
+      "target": [
+        "dmg",
+        "dir"
+      ]
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "target": [
+        "deb"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "allowElevation": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "ooChat",
+      "runAfterFinish": true
+    }
+  }
+}

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/oochat.png" />
+    
+    <!-- AI 智能体发现与 WebMCP 标准元数据 -->
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLMs.txt" />
+    <link rel="ai-catalog" type="application/json" href="/ai-catalog.json" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="description" content="ooChat 3.0 是一款极速并发直传、毫秒视频秒播与全局 oo船 AI 协同的新一代校园即时通信与多模态智能平台。" />
+    
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <meta name="theme-color" content="#f5f5f5" />
+
+    <title>oochat</title>
+
+    <!-- 开屏超高速预加载 -->
+    <link rel="preload" as="image" href="/开屏图片/1.webp" type="image/webp" fetchpriority="high" />
+
+    <style>
+      /* 强制 body 顶破天际 */
+      html, body { 
+          margin: 0; padding: 0; 
+          width: 100%; height: 100%; 
+          background: var(--app-bg, #f5f5f5); 
+      }
+      #global-splash {
+        position: fixed; inset: 0; z-index: 9999999;
+        background-color: var(--app-bg, #f5f5f5);
+        background-image: url('data:image/webp;base64,UklGRvwAAABXRUJQVlA4IPAAAADQBgCdASogABUAPu1oq0+ppiOiMBgIATAdiWwAnTlBPVuV7U8auWXQEqtV9HV7NPq99/vZ8+TT+gxMLAfCysAA/uHvNA/5YyenyfKfcf1cMUKL5B88udHhAIqVc2c6z5xW0aPsjTwxI+14zoj6JIG+xONBgNfkaURrE68Ayo+ZcCbxMXk9GnlUIw9bjmxU1qSKIKDzehRtvwgjLVNfPUGgmLTxgvZaLgvMZBS5fS4F6LAQZBD1/Bgq+sEios+f23M3h7DrcVmBc7+FLIr/iIcTgzeTy4BbybJ9eAlRZtUP5ScPF2t9WUXhfOQXe3eAAAA=');
+        background-size: cover;
+        background-position: center;
+        display: flex; align-items: center; justify-content: center;
+        transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+        will-change: opacity, transform;
+      }
+      #global-splash.fade-out { opacity: 0; transform: scale(1.04); pointer-events: none; }
+      #global-splash img { width: 100%; height: 100%; object-fit: cover; opacity: 1; transition: opacity 0.2s ease; }
+    </style>
+
+    <script>
+      (function() {
+        // 兼容旧版安卓浏览器 / 平板 WebView / Safari 14-17 的核心 ES2023-2025 Polyfill，杜绝运行时白屏崩溃
+        try {
+          if (typeof Promise !== 'undefined' && typeof Promise.withResolvers !== 'function') {
+            Promise.withResolvers = function() {
+              var resolve, reject;
+              var promise = new Promise(function(res, rej) { resolve = res; reject = rej; });
+              return { promise: promise, resolve: resolve, reject: reject };
+            };
+          }
+          if (typeof Object.hasOwn !== 'function') {
+            Object.hasOwn = function(obj, prop) {
+              return Object.prototype.hasOwnProperty.call(obj, prop);
+            };
+          }
+          if (typeof Array.prototype.at !== 'function') {
+            Object.defineProperty(Array.prototype, 'at', {
+              value: function(n) {
+                n = Math.trunc(n) || 0;
+                if (n < 0) n += this.length;
+                if (n < 0 || n >= this.length) return undefined;
+                return this[n];
+              },
+              writable: true, enumerable: false, configurable: true
+            });
+          }
+          if (typeof window.structuredClone !== 'function') {
+            window.structuredClone = function(val) {
+              return val === undefined ? undefined : JSON.parse(JSON.stringify(val));
+            };
+          }
+        } catch (_) {}
+
+        // 安全兜底：最多 1.2 秒必自动揭开开屏图，保证瞬进体验
+        setTimeout(function() {
+          var sp = document.getElementById('global-splash');
+          if (sp) {
+            sp.classList.add('fade-out');
+            setTimeout(function() { try { sp.remove(); } catch(_) {} }, 240);
+          }
+        }, 1200);
+
+        // 注册极速外壳 Service Worker（本地缓存静态 JS/CSS 与 HTML，二次打开 0ms 秒进）
+        try {
+          if (typeof caches !== 'undefined' && typeof caches.keys === 'function') {
+            caches.keys().then(function(keys) {
+              keys.forEach(function(k) {
+                if (k !== 'oochat-shell-v323' && /workbox|vite|pwa|precache|oochat/i.test(k)) {
+                  try { caches.delete(k); } catch(_) {}
+                }
+              });
+            }).catch(function() {});
+          }
+          if ('serviceWorker' in navigator && location.protocol === 'https:') {
+            window.addEventListener('load', function() {
+              navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function() {});
+            });
+          }
+        } catch (_) {}
+
+        function updateStatusBar() {
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+          
+          const computedStyle = getComputedStyle(document.documentElement);
+          let appBg = computedStyle.getPropertyValue('--app-bg').trim();
+          if (!appBg) appBg = isDark ? '#000000' : '#f5f5f5'; 
+          
+          if (metaThemeColor) {
+              metaThemeColor.content = appBg;
+          }
+
+          const splash = document.getElementById('global-splash');
+          if (splash) splash.style.backgroundColor = appBg;
+
+          if (typeof window.plus !== 'undefined' && plus.navigator) {
+            plus.navigator.setFullscreen(false);
+            plus.navigator.setStatusBarBackground('transparent');
+            plus.navigator.setStatusBarStyle(isDark ? 'light' : 'dark');
+          }
+        }
+
+        const savedTheme = localStorage.getItem('wechat_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        // 首帧同步初始化 iOS 全屏模式与视口高度，杜绝首次进入软件时整体下移后再弹起的跳动
+        try {
+          var ua = navigator.userAgent || '';
+          var isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          var isStandalone = (window.navigator && window.navigator.standalone === true)
+            || (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches));
+          if (isIos && isStandalone) {
+            document.documentElement.classList.add('is-ios-standalone');
+            var sw = Number(window.screen && window.screen.width) || window.innerWidth;
+            var sh = Number(window.screen && window.screen.height) || window.innerHeight;
+            var fullH = window.innerWidth > window.innerHeight ? Math.min(sw, sh) : Math.max(sw, sh);
+            document.documentElement.style.setProperty('--app-height', Math.round(fullH || window.innerHeight) + 'px');
+          } else {
+            document.documentElement.style.setProperty('--app-height', '100%');
+          }
+        } catch (_) {}
+        
+        window.addEventListener('DOMContentLoaded', () => {
+          updateStatusBar();
+          window.addEventListener('hashchange', updateStatusBar);
+          const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+              if (mutation.attributeName === 'data-theme') setTimeout(updateStatusBar, 50);
+            });
+          });
+          observer.observe(document.documentElement, { attributes: true });
+        });
+
+        document.addEventListener('plusready', updateStatusBar, false);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="global-splash">
+      <img id="splash-img" src="/开屏图片/1.webp" alt="Splash" decoding="async" fetchpriority="high" style="width: 100%; height: 100%; object-fit: cover;" />
+      <script>
+        (function() {
+          try {
+            var splashImages = [
+              '/开屏图片/1.webp',
+              '/开屏图片/2.webp',
+              '/开屏图片/3.webp'
+            ];
+            var randomImg = splashImages[Math.floor(Math.random() * splashImages.length)];
+            var imgEl = document.getElementById('splash-img');
+            if (imgEl && imgEl.src !== randomImg) {
+              imgEl.src = randomImg;
+            }
+          } catch(e) {}
+        })();
+      </script>
+    </div>
+
+    <main id="app" role="main"></main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

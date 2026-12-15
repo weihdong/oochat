@@ -1,0 +1,76 @@
+
+/* ====== 全局动态设置 ====== */
+.global-avatar-square .item-avatar,
+.global-avatar-square .c-avatar,
+.global-avatar-square .msg-avatar,
+.global-avatar-square .chat-header-avatar,
+.global-avatar-square .profile-avatar-large,
+.global-avatar-square .avatar {
+    border-radius: 8px !important;
+}
+
+.hide-online-status .online-indicator,
+.hide-online-status .status-dot {
+    display: none !important;
+}
+
+.global-font-small .item-info .name,
+.global-font-small .msg-content-area,
+.global-font-small .message-row {
+    font-size: 0.9rem !important;
+}
+
+.global-font-large .item-info .name,
+.global-font-large .msg-content-area,
+.global-font-large .message-row,
+.global-font-large .text-content {
+    font-size: 1.15rem !important;
+}
+
+/* ====== 补充全局动态设置 ====== */
+.global-avatar-square .tg-avatar-large,
+.global-avatar-square .profile-avatar-large,
+.global-avatar-square .msg-avatar {
+    border-radius: 8px !important;
+}
+
+/* ====== 强制全局动态设置 ====== */
+
+
+.global-avatar-square .item-avatar,
+.global-avatar-square .c-avatar,
+.global-avatar-square .msg-avatar,
+.global-avatar-square .chat-header-avatar,
+.global-avatar-square .profile-avatar-large,
+.global-avatar-square .avatar,
+.global-avatar-square .tg-avatar-large {
+    border-radius: 8px !important;
+}
+
+.hide-online-status .online-indicator,
+.hide-online-status .status-dot {
+    display: none !important;
+}
+
+.global-font-small .item-info .name,
+.global-font-small .msg-content-area,
+.global-font-small .message-row,
+.global-font-small .text-content,
+.global-font-small .msg-content-area * {
+    font-size: 0.9rem !important;
+}
+
+.global-font-large .item-info .name,
+.global-font-large .msg-content-area,
+.global-font-large .message-row,
+.global-font-large .text-content,
+.global-font-large .msg-content-area * {
+    font-size: 1.15rem !important;
+}
+
+.bubble-redpacket::before,
+.bubble-redpacket::after {
+    display: none !important;
+}
+
+.online-indicator { position: absolute; bottom: -2px; right: -2px; width: 12px; height: 12px; background: #07c160; border: 2px solid var(--app-bg, #fff); border-radius: 50%; z-index: 10; }

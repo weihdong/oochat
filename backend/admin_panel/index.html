@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ooChat 全景运维大看板与控制中心</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #070a13;
+      --bg-secondary: #0f172a;
+      --card-bg: rgba(15, 23, 42, 0.78);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-green: #10b981;
+      --accent-green-glow: rgba(16, 185, 129, 0.3);
+      --accent-cyan: #06b6d4;
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --accent-purple-glow: rgba(139, 92, 246, 0.25);
+      --accent-gold: #f59e0b;
+      --accent-red: #ef4444;
+      --transition-smooth: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 10% 15%, #1e1b4b 0%, transparent 45%),
+                  radial-gradient(circle at 90% 85%, #064e3b 0%, transparent 45%),
+                  radial-gradient(circle at 50% 50%, #082f49 0%, transparent 50%),
+                  var(--bg-primary);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* 顶部导航 */
+    header {
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(7, 10, 19, 0.85);
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px var(--accent-green-glow);
+      font-weight: 800;
+      font-size: 19px;
+      color: #fff;
+    }
+
+    .brand-info h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-info p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      font-size: 12px;
+      color: #34d399;
+      font-weight: 500;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.6; }
+    }
+
+    .btn-logout {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-logout:hover {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    /* 主布局 */
+    main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* 板块标题 */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #e2e8f0;
+      letter-spacing: -0.2px;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 大看板网格：核心业务指标 */
+    .metrics-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .metric-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      transition: var(--transition-smooth);
+    }
+
+    .metric-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .metric-icon {
+      font-size: 18px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .metric-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      color: #ffffff;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .metric-bottom {
+      font-size: 12px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .metric-badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+    }
+
+    /* 硬件监控与系统大盘双列展示 */
+    .dashboard-panel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .panel-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bar-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+    }
+
+    .bar-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.6s ease;
+    }
+
+    .bar-fill-cyan { background: linear-gradient(90deg, #06b6d4, #3b82f6); box-shadow: 0 0 10px rgba(6, 182, 212, 0.5); }
+    .bar-fill-purple { background: linear-gradient(90deg, #8b5cf6, #ec4899); box-shadow: 0 0 10px rgba(139, 92, 246, 0.5); }
+    .bar-fill-green { background: linear-gradient(90deg, #10b981, #059669); box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+    .bar-fill-gold { background: linear-gradient(90deg, #f59e0b, #ea580c); box-shadow: 0 0 10px rgba(245, 158, 11, 0.5); }
+
+    .key-value-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .kv-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kv-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .kv-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* 快捷重置提示横幅 */
+    .quick-banner {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(16, 185, 129, 0.15));
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 16px;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .banner-text {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .banner-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(59, 130, 246, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .banner-desc h3 { font-size: 14.5px; font-weight: 600; }
+    .banner-desc p { font-size: 12.5px; color: #93c5fd; }
+
+    .quick-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 9px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px var(--accent-green-glow);
+      transition: var(--transition-smooth);
+    }
+
+    .quick-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    /* 筛选与搜索工具条 */
+    .toolbar-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs {
+      display: flex;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+    }
+
+    .filter-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: var(--transition-smooth);
+    }
+
+    .filter-tab.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 380px;
+      min-width: 240px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 9px 14px 9px 38px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-green);
+      box-shadow: 0 0 0 3px var(--accent-green-glow);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6b7280;
+      font-size: 14px;
+    }
+
+    /* 用户数据表格卡片 */
+    .table-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .table-container { overflow-x: auto; width: 100%; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    thead tr {
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    th, td { padding: 13px 18px; white-space: nowrap; }
+    tbody tr { border-bottom: 1px solid rgba(255, 255, 255, 0.04); transition: var(--transition-smooth); }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+
+    .user-cell { display: flex; align-items: center; gap: 12px; }
+    .user-avatar { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; background: #1e293b; border: 1px solid var(--card-border); }
+    .user-names { display: flex; flex-direction: column; }
+    .user-nick { font-weight: 600; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .user-uname { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+    .copy-btn { background: transparent; border: none; color: #6b7280; cursor: pointer; font-size: 11px; }
+    .copy-btn:hover { color: #10b981; }
+
+    .badge-tag { font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 500; }
+    .badge-bot { background: rgba(139, 92, 246, 0.15); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .badge-user { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .coins-tag { color: #fbbf24; font-weight: 600; font-family: 'JetBrains Mono', monospace; display: flex; align-items: center; gap: 4px; }
+
+    .actions-cell { display: flex; gap: 8px; }
+    .btn-action {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid transparent;
+      transition: var(--transition-smooth);
+    }
+    .btn-reset { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.25); color: #f87171; }
+    .btn-reset:hover { background: #ef4444; color: #fff; }
+    .btn-coins { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.25); color: #fbbf24; }
+    .btn-coins:hover { background: #f59e0b; color: #fff; }
+
+    /* 🔐 邮箱动态验证码登录遮罩 */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 10, 19, 0.92);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .auth-modal {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 34px 28px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .auth-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin: 0 auto;
+      box-shadow: 0 6px 20px var(--accent-green-glow);
+    }
+
+    .auth-title h2 { font-size: 20px; margin-bottom: 6px; }
+    .auth-title p { font-size: 13px; color: var(--text-muted); }
+
+    .email-display-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .email-label { color: var(--text-muted); font-size: 12px; }
+    .email-val { color: #38bdf8; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+    .code-input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .code-input {
+      flex: 1;
+      background: #1e293b;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-align: center;
+      outline: none;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .code-input:focus {
+      border-color: var(--accent-green);
+      box-shadow: 0 0 0 3px var(--accent-green-glow);
+    }
+
+    .send-code-btn {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34d399;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition-smooth);
+    }
+
+    .send-code-btn:hover:not(:disabled) {
+      background: #10b981;
+      color: #fff;
+    }
+
+    .send-code-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .auth-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--accent-green-glow);
+      transition: var(--transition-smooth);
+    }
+
+    .auth-btn:hover { filter: brightness(1.1); }
+
+    /* 模态弹窗 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal-content {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes modalFadeIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header { padding: 18px 22px; border-bottom: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-header h3 { font-size: 16px; font-weight: 600; }
+    .modal-close { background: transparent; border: none; color: #9ca3af; font-size: 18px; cursor: pointer; }
+    .modal-body { padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+
+    .target-profile-card { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
+    .input-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; display: block; }
+    .modal-input { width: 100%; background: #1e293b; border: 1px solid var(--card-border); border-radius: 8px; padding: 10px 14px; color: #fff; font-size: 14px; outline: none; }
+    .modal-input:focus { border-color: var(--accent-green); box-shadow: 0 0 0 3px var(--accent-green-glow); }
+
+    .preset-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .preset-chip { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--card-border); color: var(--text-muted); padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .preset-chip:hover { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+
+    .modal-footer { padding: 14px 22px; background: rgba(0, 0, 0, 0.25); border-top: 1px solid var(--card-border); display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--card-border); color: #d1d5db; padding: 8px 16px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    /* Toast 浮动提示 */
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 10000; display: flex; flex-direction: column; gap: 10px; }
+    .toast { background: #1e293b; border: 1px solid var(--card-border); padding: 12px 18px; border-radius: 10px; font-size: 13px; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 10px; animation: toastIn 0.3s ease; }
+    .toast.success { border-left: 4px solid #10b981; }
+    .toast.error { border-left: 4px solid #ef4444; }
+    @keyframes toastIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <!-- 🔐 安全邮箱 2FA 动态验证码登录遮罩 -->
+  <div id="authOverlay" class="auth-overlay">
+    <div class="auth-modal">
+      <div class="auth-icon">🛡️</div>
+      <div class="auth-title">
+        <h2>管理员安全认证</h2>
+        <p>为保障服务安全，本控制台已开启邮箱动态口令保护</p>
+      </div>
+
+      <div class="email-display-card">
+        <span class="email-label">指定授权邮箱:</span>
+        <span class="email-val">管理员安全邮箱（见 .env）</span>
+      </div>
+
+      <div class="code-input-row">
+        <input type="text" id="adminCodeInput" class="code-input" placeholder="6 位验证码" maxlength="6" autofocus />
+        <button id="btnSendCode" class="send-code-btn" onclick="handleSendCode()">获取验证码</button>
+      </div>
+
+      <button class="auth-btn" onclick="handleVerifyLogin()">🔐 验证并进入大看板</button>
+      <span id="authError" style="font-size: 12px; color: #ef4444; min-height: 16px;"></span>
+    </div>
+  </div>
+
+  <!-- 顶部导航 -->
+  <header>
+    <a href="#" class="brand">
+      <div class="brand-logo">oo</div>
+      <div class="brand-info">
+        <h1>ooChat 全景大看板 <span class="badge-tag badge-bot">v2.8 Enterprise</span></h1>
+        <p>安全运维控制中心 & 实时状态监控</p>
+      </div>
+    </a>
+    <div class="header-right">
+      <div class="status-badge">
+        <span class="status-dot"></span>
+        <span id="headerUptime">系统在线</span>
+      </div>
+      <button class="btn-logout" onclick="logout()">安全退出</button>
+    </div>
+  </header>
+
+  <!-- 主体内容 -->
+  <main>
+    <!-- 第一部分：核心业务规模 -->
+    <div class="section-header">
+      <div class="section-title">📊 全景业务活跃大盘</div>
+      <div class="section-sub" id="refreshTimer">每 10 秒自动刷新</div>
+    </div>
+
+    <div class="metrics-grid-4">
+      <div class="metric-card">
+        <div class="metric-top">
+          <span class="metric-label">真实注册用户</span>
+          <span class="metric-icon">👤</span>
+        </div>
+        <div class="metric-value" id="statRealUsers">-</div>
+        <div class="metric-bottom">
+          <span class="metric-badge" id="statOnlineBadge">在线: 0</span>
+          <span>排除AI/小程序</span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-top">
+          <span class="metric-label">聊天消息总条数</span>
+          <span class="metric-icon">💬</span>
+        </div>
+        <div class="metric-value" id="statMessages">-</div>
+        <div class="metric-bottom">
+          <span>文字/语音/图片全量消息流</span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-top">
+          <span class="metric-label">朋友圈动态条数</span>
+          <span class="metric-icon">📸</span>
+        </div>
+        <div class="metric-value" id="statMoments">-</div>
+        <div class="metric-bottom">
+          <span class="metric-badge" id="statInteractionsBadge">互动 0 次</span>
+          <span>含点赞与评论</span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-top">
+          <span class="metric-label">调用 AI 交互次数</span>
+          <span class="metric-icon">🤖</span>
+        </div>
+        <div class="metric-value" id="statAiCount" style="color: #a78bfa;">-</div>
+        <div class="metric-bottom">
+          <span>客服 / 龙虾 / 长师导航</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第二部分：硬件、内存占用与存储深度监控大屏 -->
+    <div class="section-header">
+      <div class="section-title">⚡ 服务性能与内存存储大看板</div>
+    </div>
+
+    <div class="dashboard-panel-grid">
+      <!-- 内存占用看板 -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <span class="panel-title">🧠 聊天服务内存开销 (Node.js)</span>
+          <span class="badge-tag badge-user" id="memUsagePercentTag">使用率 0%</span>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-info">
+            <span style="color: var(--text-muted);">常驻物理内存 (RSS)</span>
+            <span id="statMemRss" style="font-weight: 700; color: #38bdf8;">- MB</span>
+          </div>
+          <div class="bar-track">
+            <div id="barRss" class="bar-fill bar-fill-cyan" style="width: 20%;"></div>
+          </div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-info">
+            <span style="color: var(--text-muted);">V8 堆内存已用 (Heap Used)</span>
+            <span id="statMemHeap" style="font-weight: 700; color: #a78bfa;">- MB</span>
+          </div>
+          <div class="bar-track">
+            <div id="barHeap" class="bar-fill bar-fill-purple" style="width: 15%;"></div>
+          </div>
+        </div>
+
+        <div class="key-value-grid">
+          <div class="kv-item">
+            <span class="kv-label">堆分配上限 (Total)</span>
+            <span class="kv-val" id="statHeapTotal">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">底层扩展绑定 (External)</span>
+            <span class="kv-val" id="statMemExternal">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">操作系统可用内存</span>
+            <span class="kv-val" id="statSysFreeMem">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">连续运行时间 (Uptime)</span>
+            <span class="kv-val" id="statUptimeStr" style="font-size: 13px;">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 存储与业务生态看板 -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <span class="panel-title">💾 数据库与存储磁盘占用</span>
+          <span class="badge-tag badge-bot">SQLite + 本地磁盘</span>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-info">
+            <span style="color: var(--text-muted);">SQLite 数据库体积 (含 WAL)</span>
+            <span id="statDbSize" style="font-weight: 700; color: #34d399;">- MB</span>
+          </div>
+          <div class="bar-track">
+            <div id="barDb" class="bar-fill bar-fill-green" style="width: 10%;"></div>
+          </div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-info">
+            <span style="color: var(--text-muted);">用户上传附件总大小 (Uploads)</span>
+            <span id="statUploadSize" style="font-weight: 700; color: #fbbf24;">- MB</span>
+          </div>
+          <div class="bar-track">
+            <div id="barUpload" class="bar-fill bar-fill-gold" style="width: 25%;"></div>
+          </div>
+        </div>
+
+        <div class="key-value-grid">
+          <div class="kv-item">
+            <span class="kv-label">群聊总数 (Groups)</span>
+            <span class="kv-val" id="statGroupsCount">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">闲置二手订单 (Orders)</span>
+            <span class="kv-val" id="statOrdersCount">-</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">知识库解析文档</span>
+            <span class="kv-val" id="statKbCount">- 篇</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">全站 oo 金币资产池</span>
+            <span class="kv-val" id="statTotalCoins" style="color: #fbbf24;">-</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第三部分：小程序管理中心（新增：列表查询、预览与一键删除） -->
+    <div class="section-header">
+      <div class="section-title">🧩 小程序管理中心 <span class="badge-tag badge-bot" id="statAppsCountBadge">0 个</span></div>
+      <div class="section-sub">支持检索与一键下架删除小程序</div>
+    </div>
+
+    <div class="toolbar-card">
+      <div class="search-box" style="flex: 1; max-width: 420px;">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="appSearchInput" class="search-input" placeholder="搜索小程序名称、AppID、简介或网址..." oninput="handleAppSearch()" />
+      </div>
+      <button class="btn-action btn-reset" onclick="loadMiniPrograms()" style="padding: 8px 14px;">🔄 刷新小程序</button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>小程序名称 / AppID</th>
+              <th>访问 / 收藏</th>
+              <th>跳转网址 (URL)</th>
+              <th>功能简介</th>
+              <th>管理操作</th>
+            </tr>
+          </thead>
+          <tbody id="miniProgramTableBody">
+            <tr>
+              <td colspan="5" style="text-align:center; padding: 32px; color: var(--text-muted);">正在加载小程序列表...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 第四部分：针对淡炒饭用户的快速应急重置卡片 -->
+    <div class="quick-banner">
+      <div class="banner-text">
+        <div class="banner-icon">⚡</div>
+        <div class="banner-desc">
+          <h3>用户密码快捷管理</h3>
+          <p>可在下方全量用户列表中选择任意用户进行安全密码重置</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第四部分：全量用户管理 -->
+    <div class="section-header">
+      <div class="section-title">👥 全量注册账号与安全运维</div>
+    </div>
+
+    <div class="toolbar-card">
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="setFilter('all', this)">全部账号</button>
+        <button class="filter-tab" onclick="setFilter('real', this)">真实用户</button>
+        <button class="filter-tab" onclick="setFilter('app', this)">小程序 & AI</button>
+      </div>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" class="search-input" placeholder="搜索用户名、昵称或邮箱..." oninput="handleSearch()" />
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>用户资料</th>
+              <th>账号类别</th>
+              <th>邮箱 / 联系方式</th>
+              <th>oo金币余额</th>
+              <th>个性签名 / 描述</th>
+              <th>最后活动时间</th>
+              <th>运维操作</th>
+            </tr>
+          </thead>
+          <tbody id="userTableBody">
+            <tr>
+              <td colspan="7" style="text-align:center; padding: 40px; color: var(--text-muted);">正在加载用户数据...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- 重置密码模态框 -->
+  <div id="resetModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>重置用户密码</h3>
+        <button class="modal-close" onclick="closeModal('resetModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="target-profile-card">
+          <img id="modalAvatar" class="user-avatar" src="" alt="avatar" />
+          <div class="user-names">
+            <div id="modalNickname" class="user-nick">用户昵称</div>
+            <div id="modalUsername" class="user-uname">账号: test</div>
+          </div>
+        </div>
+
+        <div>
+          <label class="input-label">设置新密码</label>
+          <input type="text" id="modalNewPassword" class="modal-input" value="123456" />
+        </div>
+
+        <div>
+          <label class="input-label">快捷预设选项</label>
+          <div class="preset-chips">
+            <span class="preset-chip" onclick="setPresetPwd('123456')">123456</span>
+            <span class="preset-chip" onclick="setPresetPwd('888888')">888888</span>
+            <span class="preset-chip" onclick="setPresetPwd('oochat2026')">oochat2026</span>
+            <span class="preset-chip" onclick="generateRandomPwd()">🎲 随机强密码</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('resetModal')">取消</button>
+        <button class="btn-primary" onclick="submitResetPassword()">确认修改密码</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 调整/充值金币模态框 -->
+  <div id="coinsModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>调整 / 充值 oo 金币</h3>
+        <button class="modal-close" onclick="closeModal('coinsModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="target-profile-card">
+          <img id="coinsModalAvatar" class="user-avatar" src="" alt="avatar" />
+          <div class="user-names">
+            <div id="coinsModalNickname" class="user-nick">用户昵称</div>
+            <div id="coinsModalUsername" class="user-uname">账号: test</div>
+          </div>
+        </div>
+
+        <div>
+          <label class="input-label">调整方式</label>
+          <div class="filter-tabs" style="margin-bottom: 10px;">
+            <button id="modeAddBtn" class="filter-tab active" onclick="setCoinsMode('add')">增加充值 (+)</button>
+            <button id="modeSetBtn" class="filter-tab" onclick="setCoinsMode('set')">直接覆盖修改 (=)</button>
+          </div>
+          <input type="number" id="modalCoinsInput" class="modal-input" placeholder="输入金币数额" value="10000" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('coinsModal')">取消</button>
+        <button class="btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706);" onclick="submitAdjustCoins()">确认充值</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示容器 -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    let currentFilter = 'all';
+    let currentTargetUsername = '';
+    let currentCoinsMode = 'add';
+    let searchTimeout = null;
+    let appSearchTimeout = null;
+    let countdownTimer = null;
+    let autoRefreshTimer = null;
+
+    function getAdminToken() {
+      return localStorage.getItem('oochat_secure_token') || '';
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<span>${type === 'success' ? '✅' : '❌'}</span><span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // 1. 发送安全验证码
+    async function handleSendCode() {
+      const btn = document.getElementById('btnSendCode');
+      btn.disabled = true;
+      btn.innerText = '发送中...';
+      try {
+        const res = await fetch('/api/admin/send_code', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message || '验证码已发送，请查收邮箱或查看本机后端控制台');
+          startCountdown(60);
+        } else {
+          showToast(data.error || '发送失败', 'error');
+          btn.disabled = false;
+          btn.innerText = '重新获取';
+        }
+      } catch (e) {
+        showToast('网络请求错误', 'error');
+        btn.disabled = false;
+        btn.innerText = '重新获取';
+      }
+    }
+
+    function startCountdown(sec) {
+      const btn = document.getElementById('btnSendCode');
+      let remain = sec;
+      btn.disabled = true;
+      btn.innerText = `${remain}s 重新发送`;
+      clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        remain--;
+        if (remain <= 0) {
+          clearInterval(countdownTimer);
+          btn.disabled = false;
+          btn.innerText = '获取验证码';
+        } else {
+          btn.innerText = `${remain}s 重新发送`;
+        }
+      }, 1000);
+    }
+
+    // 2. 校验验证码登录
+    async function handleVerifyLogin() {
+      const code = document.getElementById('adminCodeInput').value.trim();
+      if (!code) {
+        document.getElementById('authError').innerText = '请输入收到的 6 位验证码';
+        return;
+      }
+      try {
+        const res = await fetch('/api/admin/verify_code', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code })
+        });
+        const data = await res.json();
+        if (data.success && data.token) {
+          localStorage.setItem('oochat_secure_token', data.token);
+          document.getElementById('authOverlay').style.display = 'none';
+          showToast('安全认证通过，已进入运维控制台');
+          initDashboard();
+        } else {
+          document.getElementById('authError').innerText = data.error || '验证码错误';
+        }
+      } catch (e) {
+        document.getElementById('authError').innerText = '网络连接错误';
+      }
+    }
+
+    function logout() {
+      fetch('/api/admin/logout', {
+        method: 'POST',
+        headers: { 'x-admin-token': getAdminToken() }
+      }).finally(() => {
+        localStorage.removeItem('oochat_secure_token');
+        document.getElementById('authOverlay').style.display = 'flex';
+        document.getElementById('adminCodeInput').value = '';
+        clearInterval(autoRefreshTimer);
+      });
+    }
+
+    async function checkAuth() {
+      const token = getAdminToken();
+      if (!token) {
+        document.getElementById('authOverlay').style.display = 'flex';
+        return;
+      }
+      try {
+        const res = await fetch('/api/admin/check_auth', {
+          headers: { 'x-admin-token': token }
+        });
+        const data = await res.json();
+        if (data.valid) {
+          document.getElementById('authOverlay').style.display = 'none';
+          initDashboard();
+        } else {
+          logout();
+        }
+      } catch (e) {
+        logout();
+      }
+    }
+
+    // 3. 加载全量大看板指标
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/admin/stats', {
+          headers: { 'x-admin-token': getAdminToken() }
+        });
+        const data = await res.json();
+        if (data.success && data.stats) {
+          const s = data.stats;
+          document.getElementById('statRealUsers').innerText = Number(s.realUsers).toLocaleString();
+          document.getElementById('statOnlineBadge').innerText = `在线: ${s.onlineCount}`;
+          document.getElementById('statMessages').innerText = Number(s.messagesCount).toLocaleString();
+          document.getElementById('statMoments').innerText = Number(s.momentsCount).toLocaleString();
+          document.getElementById('statInteractionsBadge').innerText = `互动 ${s.momentsInteractions} 次`;
+          document.getElementById('statAiCount').innerText = Number(s.aiInteractionCount).toLocaleString();
+
+          // 内存指标
+          if (s.memory) {
+            document.getElementById('statMemRss').innerText = `${s.memory.rssMB} MB`;
+            document.getElementById('statMemHeap').innerText = `${s.memory.heapUsedMB} MB`;
+            document.getElementById('statHeapTotal').innerText = `${s.memory.heapTotalMB} MB`;
+            document.getElementById('statMemExternal').innerText = `${s.memory.externalMB} MB`;
+            document.getElementById('statSysFreeMem').innerText = `${s.memory.freeMemMB} MB`;
+            document.getElementById('memUsagePercentTag').innerText = `系统已占 ${s.memory.memUsagePercent}%`;
+
+            // 进度条按比例计算
+            const rssPercent = Math.min(100, Math.max(5, (s.memory.rssMB / 300) * 100));
+            const heapPercent = Math.min(100, Math.max(5, (s.memory.heapUsedMB / s.memory.heapTotalMB) * 100));
+            document.getElementById('barRss').style.width = `${rssPercent}%`;
+            document.getElementById('barHeap').style.width = `${heapPercent}%`;
+          }
+
+          // 存储指标
+          if (s.storage) {
+            document.getElementById('statDbSize').innerText = `${s.storage.dbSizeMB} MB`;
+            document.getElementById('statUploadSize').innerText = `${s.storage.uploadSizeMB} MB (${s.storage.uploadFileCount} 文件)`;
+            const dbPercent = Math.min(100, Math.max(8, (s.storage.dbSizeMB / 50) * 100));
+            const upPercent = Math.min(100, Math.max(8, (s.storage.uploadSizeMB / 500) * 100));
+            document.getElementById('barDb').style.width = `${dbPercent}%`;
+            document.getElementById('barUpload').style.width = `${upPercent}%`;
+          }
+
+          // 业务扩展指标
+          document.getElementById('statGroupsCount').innerText = `${s.groupsCount} 个`;
+          document.getElementById('statOrdersCount').innerText = `${s.ordersCount} 单`;
+          document.getElementById('statKbCount').innerText = s.kbFilesCount;
+          document.getElementById('statTotalCoins').innerText = `🪙 ${Number(s.totalCoins).toLocaleString()}`;
+
+          document.getElementById('statUptimeStr').innerText = s.uptimeStr;
+          document.getElementById('headerUptime').innerText = `在线 | ${s.uptimeStr}`;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // 4. 加载用户列表
+    async function loadUsers() {
+      const q = document.getElementById('searchInput').value.trim();
+      const tbody = document.getElementById('userTableBody');
+      try {
+        const res = await fetch(`/api/admin/users?type=${currentFilter}&q=${encodeURIComponent(q)}`, {
+          headers: { 'x-admin-token': getAdminToken() }
+        });
+        const data = await res.json();
+        if (!data.success) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 40px; color:#f87171;">${data.error || '加载失败'}</td></tr>`;
+          return;
+        }
+
+        const users = data.users || [];
+        if (users.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 40px; color:var(--text-muted);">暂未检索到匹配用户</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = users.map(u => {
+          const isApp = u.username.startsWith('app_') || ['gfkf', 'openclaw', 'csdh'].includes(u.username);
+          const avatarUrl = u.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(u.username)}`;
+          const coins = (u.oo_coins !== null && u.oo_coins !== undefined) ? u.oo_coins : 10000;
+          const lastSeen = u.last_seen ? new Date(u.last_seen).toLocaleString() : '从未上线';
+
+          return `
+            <tr>
+              <td>
+                <div class="user-cell">
+                  <img class="user-avatar" src="${avatarUrl}" onerror="this.src='https://api.dicebear.com/7.x/shapes/svg?seed=${u.username}'" />
+                  <div class="user-names">
+                    <span class="user-nick">${escapeHtml(u.nickname || u.username)}</span>
+                    <span class="user-uname">
+                      @${escapeHtml(u.username)}
+                      <button class="copy-btn" title="点击复制账号" onclick="copyText('${escapeHtml(u.username)}')">📋</button>
+                    </span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge-tag ${isApp ? 'badge-bot' : 'badge-user'}">${isApp ? '🤖 小程序/助理' : '👤 普通用户'}</span>
+              </td>
+              <td>${escapeHtml(u.email || '未绑定')}</td>
+              <td>
+                <span class="coins-tag">🪙 ${Number(coins).toLocaleString()}</span>
+              </td>
+              <td style="max-width: 220px; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(u.signature || '无')}">
+                ${escapeHtml(u.signature || '暂无签名')}
+              </td>
+              <td style="color: var(--text-muted); font-size: 12px;">${lastSeen}</td>
+              <td>
+                <div class="actions-cell">
+                  <button class="btn-action btn-reset" onclick="openResetModal('${escapeHtml(u.username)}', '${escapeHtml(u.nickname || u.username)}', '${avatarUrl}')">
+                    🔑 重置密码
+                  </button>
+                  <button class="btn-action btn-coins" onclick="openCoinsModal('${escapeHtml(u.username)}', '${escapeHtml(u.nickname || u.username)}', '${avatarUrl}')">
+                    💰 充值
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 40px; color:#f87171;">数据请求异常</td></tr>`;
+      }
+    }
+
+    function setFilter(type, el) {
+      currentFilter = type;
+      document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      loadUsers();
+    }
+
+    function handleSearch() {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(loadUsers, 300);
+    }
+
+    // 4.5 加载与管理小程序列表
+    async function loadMiniPrograms() {
+      const q = (document.getElementById('appSearchInput')?.value || '').trim();
+      const tbody = document.getElementById('miniProgramTableBody');
+      if (!tbody) return;
+      try {
+        const res = await fetch(`/api/admin/mini_programs?q=${encodeURIComponent(q)}`, {
+          headers: { 'x-admin-token': getAdminToken() }
+        });
+        const data = await res.json();
+        if (!data.success) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 32px; color:#f87171;">${data.error || '加载失败'}</td></tr>`;
+          return;
+        }
+        const apps = data.apps || [];
+        const badge = document.getElementById('statAppsCountBadge');
+        if (badge) badge.innerText = `${apps.length} 个`;
+        if (apps.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 32px; color:var(--text-muted);">暂无匹配的小程序</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = apps.map(app => {
+          const iconUrl = app.avatar || `https://api.dicebear.com/7.x/shapes/svg?seed=${encodeURIComponent(app.username)}`;
+          const displayName = (app.nickname || app.username).replace(/^小程序-/, '');
+          const safeId = escapeHtml(app.username);
+          const safeName = escapeHtml(displayName);
+          const safeUrl = escapeHtml(app.location || '');
+          return `
+            <tr>
+              <td>
+                <div class="user-cell">
+                  <img class="user-avatar" src="${iconUrl}" onerror="this.src='https://api.dicebear.com/7.x/shapes/svg?seed=${safeId}'" />
+                  <div class="user-names">
+                    <span class="user-nick">${safeName}</span>
+                    <span class="user-uname">@${safeId}</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge-tag badge-user">🔥 访问 ${Number(app.visit_count || 0)}</span>
+                <span class="badge-tag badge-bot" style="margin-left: 4px;">⭐ 收藏 ${Number(app.collect_count || 0)}</span>
+              </td>
+              <td style="max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                ${safeUrl ? `<a href="${safeUrl}" target="_blank" style="color: #38bdf8; text-decoration: none;">${safeUrl}</a>` : '<span style="color:var(--text-muted);">未配置地址</span>'}
+              </td>
+              <td style="max-width: 220px; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(app.signature || '暂无简介')}">
+                ${escapeHtml(app.signature || '暂无简介')}
+              </td>
+              <td>
+                <div class="actions-cell">
+                  ${safeUrl ? `<a class="btn-action btn-reset" href="${safeUrl}" target="_blank" style="text-decoration:none;">🔗 打开</a>` : ''}
+                  <button class="btn-action" style="background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35);" onclick="deleteMiniProgram('${safeId}', '${safeName}')">
+                    🗑️ 删除小程序
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 32px; color:#f87171;">小程序数据请求异常</td></tr>`;
+      }
+    }
+
+    function handleAppSearch() {
+      clearTimeout(appSearchTimeout);
+      appSearchTimeout = setTimeout(loadMiniPrograms, 260);
+    }
+
+    async function deleteMiniProgram(appId, appName) {
+      if (!confirm(`确定要永久删除小程序「${appName}」(${appId}) 吗？\n删除后将同步移除其关联消息与好友记录，不可恢复！`)) {
+        return;
+      }
+      try {
+        const res = await fetch(`/api/admin/mini_programs/${encodeURIComponent(appId)}`, {
+          method: 'DELETE',
+          headers: { 'x-admin-token': getAdminToken() }
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message || `已删除小程序 ${appName}`);
+          loadMiniPrograms();
+          loadUsers();
+          loadStats();
+        } else {
+          showToast(data.error || '删除失败', 'error');
+        }
+      } catch (e) {
+        showToast('删除请求失败，请检查网络', 'error');
+      }
+    }
+
+    function initDashboard() {
+      loadStats();
+      loadMiniPrograms();
+      loadUsers();
+      clearInterval(autoRefreshTimer);
+      autoRefreshTimer = setInterval(loadStats, 10000); // 每10秒自动更新硬件与业务看板
+    }
+
+    /* 模态框操作 */
+    function openResetModal(username, nickname, avatar) {
+      currentTargetUsername = username;
+      document.getElementById('modalAvatar').src = avatar;
+      document.getElementById('modalNickname').innerText = nickname;
+      document.getElementById('modalUsername').innerText = `@${username}`;
+      document.getElementById('modalNewPassword').value = '123456';
+      document.getElementById('resetModal').classList.add('active');
+    }
+
+    function openCoinsModal(username, nickname, avatar) {
+      currentTargetUsername = username;
+      document.getElementById('coinsModalAvatar').src = avatar;
+      document.getElementById('coinsModalNickname').innerText = nickname;
+      document.getElementById('coinsModalUsername').innerText = `@${username}`;
+      document.getElementById('modalCoinsInput').value = '10000';
+      setCoinsMode('add');
+      document.getElementById('coinsModal').classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    function setPresetPwd(pwd) {
+      document.getElementById('modalNewPassword').value = pwd;
+    }
+
+    function generateRandomPwd() {
+      const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$';
+      let res = '';
+      for (let i = 0; i < 8; i++) {
+        res += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      document.getElementById('modalNewPassword').value = res;
+    }
+
+    function setCoinsMode(mode) {
+      currentCoinsMode = mode;
+      document.getElementById('modeAddBtn').classList.toggle('active', mode === 'add');
+      document.getElementById('modeSetBtn').classList.toggle('active', mode === 'set');
+    }
+
+    async function submitResetPassword() {
+      const newPwd = document.getElementById('modalNewPassword').value.trim();
+      if (!newPwd) {
+        showToast('新密码不能为空', 'error');
+        return;
+      }
+      try {
+        const res = await fetch('/api/admin/reset_password', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-token': getAdminToken()
+          },
+          body: JSON.stringify({
+            username: currentTargetUsername,
+            newPassword: newPwd
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          closeModal('resetModal');
+          showToast(`用户 ${currentTargetUsername} 的密码已成功重置为: ${newPwd}`);
+        } else {
+          showToast(data.error || '重置失败', 'error');
+        }
+      } catch (e) {
+        showToast('请求接口失败', 'error');
+      }
+    }
+
+    async function submitAdjustCoins() {
+      const coins = parseInt(document.getElementById('modalCoinsInput').value, 10);
+      if (isNaN(coins)) {
+        showToast('请输入有效的金币数量', 'error');
+        return;
+      }
+      try {
+        const res = await fetch('/api/admin/adjust_coins', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-token': getAdminToken()
+          },
+          body: JSON.stringify({
+            username: currentTargetUsername,
+            coins: coins,
+            mode: currentCoinsMode
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          closeModal('coinsModal');
+          showToast(`金币调整成功！当前余额: ${data.oo_coins}`);
+          loadUsers();
+          loadStats();
+        } else {
+          showToast(data.error || '操作失败', 'error');
+        }
+      } catch (e) {
+        showToast('请求接口失败', 'error');
+      }
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt).then(() => {
+        showToast(`已复制账号: ${txt}`);
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    document.getElementById('adminCodeInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleVerifyLogin();
+    });
+
+    window.onload = checkAuth;
+  </script>
+</body>
+</html>
